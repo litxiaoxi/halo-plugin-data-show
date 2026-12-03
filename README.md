@@ -7,6 +7,41 @@ Halo 2.27 插件：用「数据描述数据结构」的方式维护站点展示�
 - 仓库：<https://github.com/litxiaoxi/halo-plugin-show-data>
 - 本地开发端口：**8096**（固定）
 
+## 业务背景
+
+Halo 站点里总有一批「简单、多变、只属于本站」的展示数据：首页的视频墙、友情链接、作品集、团队成员、服务价格、站点公告……它们往往被直接写进独立页面的 HTML 或主题模板。一旦需要维护，就要：
+
+- 打开控制台，在几千行 HTML 里找到目标那一行，改错风险高；
+- 上传附件后手工复制 URL，再回到页面替换；
+- 调整顺序要移动整段 HTML；
+- 临时下架只能删掉，恢复时要重写；
+- 每加一类新的展示内容，都得找开发者写一次接口。
+
+这些内容的共同点是：结构简单、更新频繁、最终由前台渲染，但不应该和页面源码绑死。
+
+本插件把它们抽象为「**类型 → 字段 → 条目 → 公开接口**」四层配置：
+
+| 概念 | 作用 |
+| --- | --- |
+| 类型（ShowType） | 定义一类数据长什么样：有哪些字段、控件、校验和默认值 |
+| 字段（FieldDef） | 类型下的单个字段；增删字段只改配置，不动代码 |
+| 条目（ShowRecord） | 真实数据，后台按类型动态生成表单维护 |
+| 接口（ShowEndpoint） | 决定前台能取到哪些字段、多少条、怎么排序 |
+
+定位是**通用的展示数据管理底座**，而不是某个页面的专用接口：加一类新展示内容，在后台建类型、配字段、建接口即可，无需改代码或重装插件。
+
+**边界**：插件只负责「数据的值与形状」，不负责「数据怎么展示」——组件、动画、布局仍归前台页面。它也不适合需要多表事务、深层嵌套对象或复杂查询的内容，那些应当交给专门的插件或数据模型。
+
+改造前后：
+
+| 操作 | 写死在页面里 | 使用本插件 |
+| --- | --- | --- |
+| 改一条标题 | 改 HTML + 回归验证 | 后台改输入框，保存即生效 |
+| 换图片 / 视频 | 传附件 → 复制地址 → 改 HTML | 后台点选附件，自动带出地址 |
+| 调整顺序 | 移动整段 HTML | 改权重数字 |
+| 临时下架 | 删除 HTML，恢复要重写 | 关闭「启用」开关，随时恢复 |
+| 新增一类展示内容 | 找开发者写代码 | 后台新建类型 + 字段 + 接口 |
+
 ## 功能
 
 - **类型与字段**：后台新建类型，拖拽/上下移动字段，配置控件类型、列表元素类型、默认值、选项、列表分隔符、外键目标。
@@ -38,6 +73,142 @@ Halo 2.27 插件：用「数据描述数据结构」的方式维护站点展示�
 
 产物在 `build/libs/show-data-1.0.0.jar`，在 Halo 控制台「插件 → 安装」上传并启用。
 
+## 使用方法
+
+控制台左侧「数据展示」，页面分三个 Tab：**类型与字段**、**数据条目**、**接口**。完整链路是：
+
+```text
+新建类型 → 配置字段 → 录入条目 → 创建公开接口 → 前台 fetch
+```
+
+### 第一步：新建类型与字段
+
+进入「类型与字段」→「新建类型」，填写：
+
+- **slug**：类型的关联键（小写字母/数字/连字符），记录、接口和引用字段都靠它关联；无引用时可修改；
+- **显示名 / 描述**：仅用于控制台展示；
+- **分组**：控制台归类用，可先在「类型分组」中维护名称、排序和说明；
+- **条目上限**：1–1000，留空不限；设为 1 时可当作「只保留一份」的站点配置。调低上限不会删除已有条目。
+
+然后在字段编辑器里逐项添加：
+
+| 配置项 | 说明 |
+| --- | --- |
+| `key` | 字段标识，类型内唯一；已有条目后锁定 |
+| `label` | 表单与列表显示的字段名 |
+| 控件类型 | 见下方控件表 |
+| 默认值 | 新建条目时自动写入；提交空字符串表示主动清空 |
+| 选项 | 仅 `select`，每行一个值 |
+| 元素类型 | 仅 `list`，决定数组元素按什么类型输出 |
+| 列表分隔符 | 仅列表字段，属于存储格式；已有条目后锁定 |
+| 引用类型 | 仅 `reference`，指定目标类型 |
+
+支持的控件类型：
+
+| 类型 | 用途 | 说明 |
+| --- | --- | --- |
+| `text` | 单行文本 | 默认控件 |
+| `textarea` | 多行文本 | |
+| `number` | 数字 | 校验数字格式；公开输出仍为字符串 |
+| `date` | 日期 | `yyyy-MM-dd` |
+| `url` | 链接 | 适合外链地址 |
+| `image` / `video` | 图片 / 视频 | 从附件库选择或上传，保存附件地址 |
+| `select` | 下拉选择 | 值必须属于配置的选项 |
+| `boolean` | 开关 | 存 `true` / `false` |
+| `color` | 颜色 | `#RRGGBB` |
+| `list` | 多值 | 输出数组；元素类型由 `itemType` 决定（文本/数字/日期/链接/图片/视频/颜色/开关/下拉） |
+| `list_image` | 多值图片 | 旧类型，等价于 `list + itemType=image` |
+| `reference` | 关联其他类型 | 单选或多选；可用 `expand` 展开为 `{name, fields}` |
+
+字段顺序可上下调整；删除字段只影响公开输出，不会删除旧记录里的历史值。
+
+### 第二步：录入条目
+
+「数据条目」→ 选择类型 →「新建」。表单按字段定义实时生成：
+
+- 空值合法，只校验格式：数字、`yyyy-MM-dd`、选项范围、`true/false`；
+- 权重默认 100，数值越小越靠前；
+- 「启用」开关决定它是否出现在公开接口中，关闭即可临时下架；
+- 引用字段会校验目标条目存在，被其他条目引用的记录不能删除；
+- 类型设置条目上限后，超过上限无法新建；已有条目不受影响。
+
+### 第三步：创建公开接口
+
+「接口」→「新建接口」。所有接口共用同一条物理路由：
+
+```text
+GET /apis/api.show-data.halo.run/v1alpha1/showData/{path}
+```
+
+| 配置 | 说明 |
+| --- | --- |
+| `path` | 调用路径，大小写不敏感唯一 |
+| 模式 | `single` 返回单个类型；`aggregate` 一次返回最多 6 个分组，每组绑定一个类型 |
+| 返回字段 | 白名单；留空返回该类型全部字段；`extras.<key>` 可单独放行扩展值 |
+| 分组 `limit` / 排序 | aggregate 每组独立条数（默认 100）与排序 |
+| `maxLimit` | 单次返回上限，1–200，默认 100 |
+| 允许排序 | 开启后调用方可传 `sort=weight.desc`；默认 `weight.asc` |
+| 启用 | 关闭后接口返回 404 |
+
+保存后接口详情会显示调用地址；内置「试调」以**匿名身份**请求，可看到真实状态码、`Cache-Control` 和响应内容，用来验证权限配置。
+
+### 第四步：前台取数
+
+single：
+
+```js
+const res = await fetch(
+  "/apis/api.show-data.halo.run/v1alpha1/showData/showVideos?limit=20&sort=weight.asc"
+);
+const data = await res.json();
+// {
+//   "path": "showVideos", "mode": "single", "type": "video", "total": 3,
+//   "items": [{ "name": "rec-a1b2c3d4", "weight": 10, "fields": { ... } }]
+// }
+```
+
+aggregate：
+
+```js
+const res = await fetch(
+  "/apis/api.show-data.halo.run/v1alpha1/showData/showCollection?groups.music.limit=5"
+);
+const { groups } = await res.json();
+// groups.music = { "type": "music", "total": 12, "items": [...] }
+```
+
+请求参数：
+
+| 参数 | 适用 | 说明 |
+| --- | --- | --- |
+| `limit` / `offset` | single | 条数与偏移，默认 `100` / `0`，受 `maxLimit` 限制 |
+| `sort` | single | `weight.asc`（默认）或 `weight.desc`；接口未允许排序时忽略 |
+| `groups.<key>.limit` / `.offset` | aggregate | 分组级条数与偏移 |
+| `expand` | 两者 | 展开引用字段，逗号分隔，最多 3 个字段，仅展开一层 |
+
+```bash
+# 展开外键
+curl 'http://localhost:8096/apis/api.show-data.halo.run/v1alpha1/showData/showNav?expand=group'
+```
+
+响应规则：
+
+- 只输出「当前类型字段定义 ∩ 条目值」；已删除字段的历史值不输出；
+- 列表字段输出数组，元素按 `itemType` 转换（数字 → JSON 数字、布尔 → 布尔，其余字符串）；普通标量字段一律输出字符串；
+- `extras` 只有白名单 `extras.<key>` 才输出；
+- 停用的接口 404、停用的类型 422、停用的条目不出现在结果里；
+- `Cache-Control: public, max-age=0, must-revalidate`，后台修改后刷新即可看到。
+
+### 典型用法
+
+| 场景 | 配置要点 |
+| --- | --- |
+| 视频 / 图片墙 | `video` / `image` 字段 + `list` 标签；single 接口 + 权重排序 |
+| 友情链接 | `url` + `image`(logo) + 描述；single 接口 |
+| 站点公告 / 配置 | 条目上限设为 1；single 接口只放需要的字段 |
+| 首页多个区块 | aggregate 接口，一个请求返回最多 6 个分组 |
+| 导航菜单 | `reference` 关联分组类型；调用时 `expand=group` |
+
 ## 本地开发
 
 本仓库自带隔离的 Halo 开发环境（`.tools/` 已被 gitignore，不会进仓库）：
@@ -60,46 +231,6 @@ bash scripts/dev.sh
 - 账号：`admin` / `admin123`
 
 > Dev 模式从 `build/classes/java/main` 与 `build/resources/main` 加载插件。改完 Java 代码执行 `./gradlew classes` 后需**重启 Halo**：停用/启用只会重建 Spring 上下文，不会刷新已加载的插件类加载器。只改 UI 资源时可停用/启用插件重载。
-
-## 公开接口示例
-
-```bash
-# single
-curl 'http://localhost:8096/apis/api.show-data.halo.run/v1alpha1/showData/showVideos?limit=20&sort=weight.asc'
-
-# aggregate，每组独立条数
-curl 'http://localhost:8096/apis/api.show-data.halo.run/v1alpha1/showData/showCollection?groups.music.limit=5'
-
-# 展开外键（1 层，最多 3 个字段）
-curl 'http://localhost:8096/apis/api.show-data.halo.run/v1alpha1/showData/showNav?expand=group'
-```
-
-响应结构：
-
-```json
-{
-  "path": "showVideos",
-  "mode": "single",
-  "type": "video",
-  "total": 3,
-  "items": [
-    {
-      "name": "rec-a1b2c3d4",
-      "weight": 10,
-      "fields": {
-        "title": "杨泗港的橘色",
-        "tags": ["江滩", "日落", "武汉"],
-        "extras": { "device": "iPhone" }
-      }
-    }
-  ]
-}
-```
-
-- `list` / `list_image` / 多选外键输出数组；列表元素按 `itemType` 输出，`number` 为 JSON 数字、`boolean` 为布尔，其余为字符串（`list_image` 等价于图片元素）。
-- 已删除字段的历史值不会输出。
-- `extras` 只有白名单写 `extras.<key>` 才输出。
-- 匿名与已登录用户都可读；停用的接口 404，停用的类型 422，停用的记录不返回。
 
 ## 权限
 
