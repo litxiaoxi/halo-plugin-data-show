@@ -17,7 +17,7 @@ spec:
   issues: https://github.com/litxiaoxi/halo-plugin-show-data/issues
   displayName: "数据展示"
   logo: logo.svg
-  description: "用「数据描述数据结构」的方式维护站点展示内容：类型、字段、条目与公开接口都可在后台配置，加字段不用改代码。"
+  description: "让AI生成的静态页面变得可维护：数据类型、字段、条目与公开接口都可在后台配置。增删改数据条目时仅需在控制台修改，无需改动HTML代码。"
   license:
     - name: "GPL-3.0"
       url: "https://www.gnu.org/licenses/gpl-3.0.html"
