@@ -1,0 +1,1427 @@
+/*
+ * Console styles for Show Data.
+ * Colors and radius follow Halo 2.27 tokens; layout is self-contained so the
+ * three pages share one visual language with the host console.
+ *
+ * Note: the Halo 2.27 console bundle is light-only (no .dark selectors and no
+ * prefers-color-scheme styles), so these light values intentionally match the
+ * host instead of inventing a theme the component library does not support.
+ */
+
+:root {
+  --sd-primary: rgb(var(--colors-primary, 76 203 160));
+  --sd-primary-soft: rgb(var(--colors-primary, 76 203 160) / 10%);
+  --sd-primary-tint: rgb(var(--colors-primary, 76 203 160) / 6%);
+  --sd-primary-border: rgb(var(--colors-primary, 76 203 160) / 18%);
+  --sd-danger: rgb(var(--colors-danger, 215 29 29));
+  --sd-danger-soft: rgb(var(--colors-danger, 215 29 29) / 8%);
+  --sd-radius: var(--borderRadius-base, 4px);
+  --sd-border: #eaecf0;
+  --sd-border-strong: #d8dce5;
+  --sd-bg-soft: #f9fafb;
+  --sd-text: #111827;
+  --sd-text-soft: #6b7280;
+  --sd-text-muted: #9ca3af;
+}
+
+.sd-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px;
+  padding-bottom: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  /* Halo's console shell drops its own side padding on phones, so the page
+     must keep gutters itself; otherwise tabs, cards and action buttons touch
+     the screen edges. */
+  .sd-page {
+    margin: 12px 16px;
+  }
+
+  .sd-hint.sd-header-hint,
+  .sd-tabs__hint {
+    display: none;
+  }
+}
+
+/* ------------------------------- tabs ------------------------------- */
+
+.sd-tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid var(--sd-border);
+}
+
+.sd-tab {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--sd-text-soft);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+}
+
+.sd-tab:hover {
+  color: var(--sd-text);
+}
+
+.sd-tab.active {
+  color: var(--sd-text);
+  font-weight: 600;
+}
+
+.sd-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--sd-primary);
+  border-radius: 2px 2px 0 0;
+}
+
+.sd-tab__count {
+  font-size: 11px;
+  color: var(--sd-text-muted);
+  background: #f2f3f6;
+  border-radius: 999px;
+  padding: 0 6px;
+  line-height: 17px;
+}
+
+.sd-tab.active .sd-tab__count {
+  color: var(--sd-primary);
+  background: var(--sd-primary-soft);
+}
+
+.sd-tabs__hint {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--sd-text-muted);
+}
+
+/* ------------------------------ layout ------------------------------ */
+
+.sd-card {
+  background: #fff;
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius);
+  min-width: 0;
+}
+
+.sd-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--sd-border);
+}
+
+.sd-card__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sd-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sd-card__sub {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--sd-text-muted);
+}
+
+.sd-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--sd-border);
+}
+
+.sd-toolbar__spacer {
+  flex: 1 1 auto;
+}
+
+/* Let the intro copy shrink instead of pushing the primary action to a new
+   line when the toolbar is narrow (phone widths). A zero flex-basis is needed:
+   with `auto` the item still reports its max-content width during line
+   breaking, so the button wraps before shrinking can happen. */
+.sd-toolbar > div:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sd-split {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.sd-split--endpoints {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+@media (max-width: 1100px) {
+  .sd-split,
+  .sd-split--endpoints {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ------------------------------ forms ------------------------------- */
+
+.sd-input,
+.sd-textarea,
+.sd-select {
+  width: 100%;
+  border: 1px solid var(--sd-border-strong);
+  border-radius: var(--sd-radius);
+  background-color: #fff;
+  color: var(--sd-text);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+/*
+ * Halo's console CSS resets controls that carry an explicit type attribute
+ * (`input[type="text|number|date"] { border-style: none }`) with higher
+ * specificity than `.sd-input`. Without this scoped override those inputs render
+ * as invisible borderless boxes, especially inside the dynamic record form.
+ */
+.sd-page .sd-input,
+.sd-page .sd-textarea,
+.sd-page .sd-select {
+  border: 1px solid var(--sd-border-strong);
+  background-color: #fff;
+}
+
+/* Halo also removes the native select caret; draw one for plugin selects. */
+.sd-page select.sd-select {
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 14px;
+}
+
+/* Keep compact numeric cells (weight / limits) free of native spinners. */
+.sd-page input[type="number"]::-webkit-inner-spin-button,
+.sd-page input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.sd-input,
+.sd-select {
+  height: 34px;
+  padding: 0 9px;
+}
+
+.sd-textarea {
+  min-height: 70px;
+  padding: 8px 9px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.sd-input:focus,
+.sd-textarea:focus,
+.sd-select:focus {
+  border-color: var(--sd-primary);
+  box-shadow: 0 0 0 3px var(--sd-primary-soft);
+}
+
+.sd-input:disabled,
+.sd-select:disabled {
+  background: var(--sd-bg-soft);
+  color: var(--sd-text-muted);
+  cursor: not-allowed;
+}
+
+.sd-form-grid {
+  display: grid;
+  /* minmax(0, 1fr) instead of 1fr: `1fr` is `minmax(auto, 1fr)`, so a long
+     unbreakable value (e.g. an upload URL) would stretch its column and
+     collapse the sibling column. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px 18px;
+}
+
+/* Grid items default to min-width:auto, which is also content-based. */
+.sd-form-item {
+  min-width: 0;
+}
+
+.sd-form-grid .span-2 {
+  grid-column: 1 / -1;
+}
+
+.sd-form-item label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.sd-required {
+  color: var(--sd-danger);
+  font-size: 11px;
+}
+
+.sd-help {
+  font-size: 11px;
+  color: var(--sd-text-muted);
+  margin-top: 5px;
+}
+
+.sd-system-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius);
+  background: var(--sd-bg-soft);
+  padding: 10px 12px;
+  grid-column: 1 / -1;
+}
+
+/* System fields such as weight and enabled each get their own card: one shared
+   box reads as a single combined setting ("enable weight"). */
+.sd-system-card {
+  min-width: 0;
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius);
+  background: var(--sd-bg-soft);
+  padding: 10px 12px;
+}
+
+.sd-system-card__label {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.sd-system-card__body {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--sd-text-soft);
+}
+
+.sd-system-row__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #374151;
+}
+
+.sd-system-row__muted {
+  color: var(--sd-text-muted);
+  font-size: 11px;
+}
+
+.sd-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--sd-text-soft);
+}
+
+.sd-form-divider {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+  color: var(--sd-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sd-form-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--sd-border);
+}
+
+/* ------------------------------ chips ------------------------------- */
+
+.sd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f2f3f6;
+  color: #5b6270;
+  white-space: nowrap;
+}
+
+.sd-chip--mint {
+  background: var(--sd-primary-soft);
+  color: #0b6b50;
+}
+
+.sd-chip--navy {
+  background: #eef1f8;
+  color: #3b4a75;
+}
+
+.sd-chip--amber {
+  background: #fdf6e7;
+  color: #b7791f;
+}
+
+.sd-chip--danger {
+  background: var(--sd-danger-soft);
+  color: var(--sd-danger);
+}
+
+.sd-chip--muted {
+  background: #f3f4f6;
+  color: var(--sd-text-muted);
+}
+
+/* ------------------------------ tables ------------------------------ */
+
+.sd-table-wrap {
+  overflow: auto;
+}
+
+.sd-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.sd-table th {
+  height: 36px;
+  padding: 0 14px;
+  background: var(--sd-bg-soft);
+  border-bottom: 1px solid var(--sd-border);
+  color: var(--sd-text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sd-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f0f1f4;
+  font-size: 13px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* The title cell may wrap; every other column stays on one line so dates and
+   numeric values never break into two rows. */
+.sd-table td.sd-col-title {
+  min-width: 200px;
+  white-space: normal;
+}
+
+.sd-col-check {
+  width: 40px;
+  padding-right: 0 !important;
+}
+
+.sd-check {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--sd-primary);
+  cursor: pointer;
+}
+
+.sd-col-title {
+  min-width: 180px;
+}
+
+.sd-col-cover {
+  width: 90px;
+}
+
+.sd-col-field {
+  min-width: 90px;
+}
+
+.sd-col-weight {
+  width: 76px;
+}
+
+.sd-col-status {
+  width: 110px;
+}
+
+.sd-col-actions {
+  width: 150px;
+  text-align: right;
+}
+
+.sd-table tbody tr:hover {
+  background: #fcfdfd;
+}
+
+.sd-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sd-table__empty {
+  color: #c2c7d1;
+}
+
+.sd-title {
+  font-weight: 600;
+  color: var(--sd-text);
+  display: block;
+}
+
+.sd-subtitle {
+  font-size: 11.5px;
+  color: var(--sd-text-muted);
+  display: block;
+  margin-top: 1px;
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-thumb {
+  width: 62px;
+  height: 38px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #d8dee9, #b7c1d3);
+  object-fit: cover;
+  display: block;
+}
+
+.sd-thumb--broken {
+  width: 62px;
+  height: 38px;
+  border-radius: 5px;
+  border: 1px dashed var(--sd-border-strong);
+  background: var(--sd-bg-soft);
+  color: var(--sd-text-muted);
+  font-size: 10.5px;
+  display: grid;
+  place-items: center;
+}
+
+/* Non-cover image columns keep the row height compact. */
+.sd-thumb--sm {
+  width: 48px;
+  height: 32px;
+}
+
+/* Cell values must not widen the table: URLs and long text get an ellipsis
+   instead of forcing a horizontal scrollbar. */
+.sd-cell-ellipsis {
+  display: inline-block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.sd-cell-link {
+  color: var(--sd-primary);
+  text-decoration: none;
+}
+
+.sd-cell-link:hover {
+  text-decoration: underline;
+}
+
+.sd-table__actions {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-end;
+}
+
+.sd-table__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--sd-border);
+  background: #fcfcfd;
+  color: var(--sd-text-muted);
+  font-size: 12px;
+}
+
+/* ---------------------------- type list ----------------------------- */
+
+.sd-type-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.sd-type-list__body {
+  padding: 8px;
+}
+
+.sd-type-group__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sd-text-muted);
+}
+
+.sd-type-group__title:first-child {
+  padding-top: 2px;
+}
+
+.sd-type-group__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-type-group__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #f2f3f6;
+  color: var(--sd-text-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+/* --------------------------- group manager --------------------------- */
+
+.sd-group-form {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--sd-border);
+  background: var(--sd-bg-soft);
+}
+
+.sd-group-form .sd-row-gap {
+  margin-top: 10px;
+}
+
+.sd-group-list {
+  max-height: 320px;
+  overflow: auto;
+  padding: 4px 16px;
+}
+
+.sd-group-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sd-border);
+}
+
+.sd-group-row:last-child {
+  border-bottom: 0;
+}
+
+.sd-group-row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.sd-group-row__name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sd-text);
+}
+
+.sd-group-row__meta {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--sd-text-muted);
+}
+
+.sd-type-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--sd-radius) + 2px);
+  cursor: pointer;
+}
+
+.sd-type-item:hover {
+  background: #f8f9fb;
+}
+
+.sd-type-item.active {
+  background: var(--sd-primary-tint);
+  border-color: var(--sd-primary-border);
+}
+
+.sd-type-item__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: #f2f3f6;
+  color: #5b6270;
+  flex: 0 0 auto;
+}
+
+.sd-type-item.active .sd-type-item__icon {
+  background: #fff;
+  color: var(--sd-primary);
+}
+
+.sd-type-item__name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sd-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sd-type-item__meta {
+  font-size: 11.5px;
+  color: var(--sd-text-muted);
+  margin-top: 1px;
+}
+
+/* ---------------------------- field editor -------------------------- */
+
+.sd-field-head,
+.sd-field-row {
+  display: grid;
+  grid-template-columns: 28px 150px minmax(0, 1fr) 120px 150px;
+  gap: 10px;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.sd-field-head {
+  height: 34px;
+  background: var(--sd-bg-soft);
+  border-bottom: 1px solid var(--sd-border);
+  color: var(--sd-text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.sd-field-row {
+  min-height: 46px;
+  border-bottom: 1px solid #f0f1f4;
+}
+
+.sd-field-row:last-child {
+  border-bottom: 0;
+}
+
+/* A chip is a grid item; without this it stretches to the whole 120px track. */
+.sd-field-row > .sd-chip {
+  justify-self: start;
+  width: fit-content;
+}
+
+.sd-field-order {
+  font-size: 11px;
+  color: var(--sd-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.sd-field-key {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 12px;
+  color: #374151;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-field-label {
+  font-size: 13px;
+  color: var(--sd-text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-field-config {
+  margin: 0 16px 12px;
+  padding: 14px;
+  border: 1px dashed #dfe3ea;
+  border-radius: var(--sd-radius);
+  background: #fbfcfd;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px 16px;
+}
+
+.sd-field-config .span-3 {
+  grid-column: 1 / -1;
+}
+
+.sd-field-config .span-2 {
+  grid-column: span 2;
+}
+
+.sd-config-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sd-text-muted);
+  margin-bottom: 5px;
+}
+
+/* ---------------------------- endpoints ----------------------------- */
+
+.sd-endpoint-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px 132px 60px;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 16px;
+  border-bottom: 1px solid #f0f1f4;
+  cursor: pointer;
+}
+
+.sd-endpoint-row:last-child {
+  border-bottom: 0;
+}
+
+.sd-endpoint-row:hover {
+  background: #fcfdfd;
+}
+
+.sd-endpoint-row.active {
+  background: var(--sd-primary-tint);
+  box-shadow: inset 3px 0 0 var(--sd-primary);
+}
+
+@media (max-width: 640px) {
+  .sd-endpoint-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "main switch"
+      "mode meta";
+    row-gap: 6px;
+  }
+
+  .sd-endpoint-row__main {
+    grid-area: main;
+    min-width: 0;
+  }
+
+  .sd-endpoint-row__mode {
+    grid-area: mode;
+  }
+
+  .sd-endpoint-row__meta {
+    grid-area: meta;
+    text-align: right;
+  }
+
+  .sd-endpoint-row__switch {
+    grid-area: switch;
+    align-self: start;
+  }
+}
+
+.sd-endpoint-path {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sd-text);
+}
+
+.sd-endpoint-url {
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  color: var(--sd-text-muted);
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-endpoint-meta {
+  font-size: 11.5px;
+  color: var(--sd-text-muted);
+  margin-top: 4px;
+}
+
+.sd-detail {
+  display: flex;
+  flex-direction: column;
+}
+
+.sd-detail__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--sd-border);
+}
+
+.sd-detail__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sd-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sd-detail__desc {
+  font-size: 12px;
+  color: var(--sd-text-muted);
+  margin-top: 3px;
+}
+
+.sd-config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--sd-border);
+}
+
+.sd-config-key {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sd-text-muted);
+}
+
+.sd-config-value {
+  font-size: 12.5px;
+  color: var(--sd-text);
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sd-url-box {
+  margin: 14px 16px;
+  border: 1px solid var(--sd-border-strong);
+  border-radius: var(--sd-radius);
+  background: var(--sd-bg-soft);
+}
+
+.sd-url-box__label {
+  padding: 8px 12px 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sd-text-muted);
+}
+
+.sd-url-box__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 10px;
+}
+
+.sd-url-box__row code {
+  flex: 1;
+  min-width: 0;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  color: #334155;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.sd-params {
+  margin: 0 16px;
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius);
+  padding: 10px 12px;
+}
+
+.sd-params__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.sd-params__key {
+  font-family: "SFMono-Regular", Consolas, monospace;
+  color: #2f6f8f;
+  background: #f2f8fb;
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+.sd-detail__actions {
+  display: flex;
+  gap: 8px;
+  padding: 14px 16px;
+  margin-top: auto;
+  border-top: 1px solid var(--sd-border);
+  background: #fcfcfd;
+}
+
+/* ------------------------------ tester ------------------------------ */
+
+.sd-tester {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  min-height: 380px;
+}
+
+@media (max-width: 900px) {
+  .sd-tester {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sd-tester__left {
+  padding: 16px;
+  border-right: 1px solid var(--sd-border);
+}
+
+.sd-tester__right {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #fcfdfd;
+}
+
+.sd-tester__label {
+  margin: 14px 0 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sd-text-muted);
+}
+
+.sd-tester__label:first-child {
+  margin-top: 0;
+}
+
+.sd-json {
+  flex: 1;
+  margin: 0;
+  min-height: 260px;
+  max-height: 420px;
+  overflow: auto;
+  border-radius: var(--sd-radius);
+  background: #0e1731;
+  color: #dbe3f4;
+  padding: 14px;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sd-metrics {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.sd-status-ok,
+.sd-status-error {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.sd-status-ok {
+  background: var(--sd-primary-soft);
+  color: #0b6b50;
+}
+
+.sd-status-error {
+  background: var(--sd-danger-soft);
+  color: var(--sd-danger);
+}
+
+.sd-metric {
+  font-size: 11.5px;
+  color: var(--sd-text-muted);
+}
+
+.sd-mono {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* ---------------------------- empty/loading ------------------------- */
+
+.sd-empty {
+  padding: 44px 16px;
+  text-align: center;
+  color: var(--sd-text-muted);
+  font-size: 13px;
+}
+
+.sd-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--sd-text-muted);
+  font-size: 11.5px;
+  flex-wrap: wrap;
+}
+
+/* ---------------------------- responsive ---------------------------- */
+
+@media (max-width: 1200px) {
+  /* The console sidebar leaves too little width for every data column. Keep
+     title / weight / status / actions and let horizontal scrolling disappear. */
+  .sd-table {
+    min-width: 0;
+  }
+
+  .sd-table .sd-col-cover,
+  .sd-table .sd-col-field {
+    display: none;
+  }
+
+  .sd-table .sd-col-title,
+  .sd-table td.sd-col-title {
+    min-width: 150px;
+  }
+}
+
+@media (max-width: 900px) {
+  .sd-field-config {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Phone widths: the intro copy would wrap into three ragged lines beside the
+     action button, so keep only the section title there. */
+  .sd-toolbar > div:first-child .sd-help {
+    display: none;
+  }
+
+  /* Phone widths: keep title / weight / status switch / actions without
+     forcing the user to scroll the table sideways. */
+  .sd-table {
+    table-layout: fixed;
+  }
+
+  .sd-table th,
+  .sd-table td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .sd-table .sd-col-title {
+    width: auto;
+    min-width: 0;
+  }
+
+  .sd-col-title .sd-title,
+  .sd-col-title .sd-subtitle {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sd-col-weight {
+    width: 82px;
+  }
+
+  .sd-col-status {
+    width: 70px;
+  }
+
+  .sd-col-status .sd-switch-row > span {
+    display: none;
+  }
+
+  .sd-col-actions {
+    width: 140px;
+  }
+
+  .sd-edit-label {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .sd-card__head {
+    flex-wrap: wrap;
+  }
+
+  .sd-editor .sd-card__head > :first-child {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .sd-editor .sd-card__title {
+    flex-wrap: wrap;
+  }
+
+  .sd-editor .sd-row-gap {
+    flex-wrap: wrap;
+  }
+
+  .sd-field-head {
+    display: none;
+  }
+
+  .sd-field-row {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "order key actions"
+      "order label actions"
+      "order type actions";
+    row-gap: 4px;
+    padding: 10px 12px;
+  }
+
+  .sd-field-order {
+    grid-area: order;
+    align-self: start;
+    margin-top: 3px;
+  }
+
+  .sd-field-key {
+    grid-area: key;
+  }
+
+  .sd-field-label {
+    grid-area: label;
+  }
+
+  .sd-field-row > .sd-chip {
+    grid-area: type;
+  }
+
+  /* Four compact buttons in one column would leave the field key/label only a
+     few characters on a phone, so the actions wrap into a 2x2 block. */
+  .sd-field-row > .sd-table__actions {
+    grid-area: actions;
+    align-self: center;
+    justify-content: flex-end;
+    gap: 2px;
+    max-width: 104px;
+    flex-wrap: wrap;
+  }
+
+  .sd-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sd-form-grid .span-2 {
+    grid-column: auto;
+  }
+
+  .sd-field-config {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sd-field-config .span-2,
+  .sd-field-config .span-3 {
+    grid-column: auto;
+  }
+
+  .sd-config-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  /* Phone-width record list: the checkbox / weight / status / action columns
+     consume more than the viewport, leaving the title a few pixels and the
+     actions clipped. Turn each row into a stacked card instead of a table. */
+  .sd-table-wrap {
+    overflow: visible;
+  }
+
+  .sd-table,
+  .sd-table tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sd-table thead {
+    display: none;
+  }
+
+  .sd-table tbody tr {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "check title status"
+      "check weight weight"
+      "check actions actions";
+    column-gap: 10px;
+    row-gap: 6px;
+    align-items: center;
+    padding: 12px 14px;
+    border-bottom: 1px solid #f0f1f4;
+  }
+
+  .sd-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .sd-table td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border-bottom: 0;
+    white-space: normal;
+  }
+
+  .sd-table td.sd-col-check {
+    grid-area: check;
+    align-self: start;
+    padding-top: 2px;
+  }
+
+  .sd-table td.sd-col-title {
+    grid-area: title;
+  }
+
+  .sd-table td.sd-col-title .sd-title,
+  .sd-table td.sd-col-title .sd-subtitle {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sd-table td.sd-col-weight {
+    grid-area: weight;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sd-table td.sd-col-weight::before {
+    content: "权重";
+    font-size: 11.5px;
+    color: var(--sd-text-muted);
+  }
+
+  .sd-table td.sd-col-status {
+    grid-area: status;
+    width: auto;
+    justify-self: end;
+  }
+
+  .sd-table td.sd-col-actions {
+    grid-area: actions;
+    width: auto;
+    justify-self: end;
+  }
+
+  /* Footers and detail rows mix long labels with fixed-width buttons; let them
+     wrap instead of overflowing the card. */
+  .sd-table__foot,
+  .sd-detail__actions,
+  .sd-params__row {
+    flex-wrap: wrap;
+  }
+
+  .sd-detail__head > div {
+    min-width: 0;
+  }
+
+  .sd-detail__title {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ------------------------------ misc -------------------------------- */
+
+.sd-toast-fixed {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 9999;
+}
+
+.sd-row-gap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sd-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sd-nowrap {
+  white-space: nowrap;
+}
+
+.sd-danger-btn {
+  color: rgb(var(--colors-danger, 215 29 29)) !important;
+}

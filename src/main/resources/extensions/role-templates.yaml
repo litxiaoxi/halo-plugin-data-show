@@ -1,0 +1,74 @@
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: show-data-role-manage
+  labels:
+    halo.run/role-template: "true"
+    rbac.authorization.halo.run/aggregate-to-editor: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "数据展示"
+    rbac.authorization.halo.run/display-name: "数据展示管理"
+    rbac.authorization.halo.run/ui-permissions: |
+      ["plugin:show-data:manage"]
+rules:
+  # 接口配置：editor 只读；写/删必须走 console 端点以触发大小写不敏感的路径唯一、
+  # 分组结构与字段白名单校验。
+  - apiGroups: ["show-data.halo.run"]
+    resources: ["showendpoints"]
+    verbs: ["get", "list"]
+  - apiGroups: ["console.api.show-data.halo.run"]
+    resources: ["endpoints"]
+    verbs: ["create", "update", "delete"]
+  # 分组定义：editor 只读；写/删走 console 端点（重命名同步类型、删除保护）。
+  - apiGroups: ["show-data.halo.run"]
+    resources: ["showgroups"]
+    verbs: ["get", "list"]
+  - apiGroups: ["console.api.show-data.halo.run"]
+    resources: ["groups"]
+    verbs: ["create", "update", "delete"]
+  # 类型定义写操作走 console 端点（校验字段 key 唯一/保留字/slug 变更）。
+  - apiGroups: ["show-data.halo.run"]
+    resources: ["showtypes"]
+    verbs: ["get", "list"]
+  - apiGroups: ["console.api.show-data.halo.run"]
+    resources: ["types"]
+    verbs: ["create", "update", "delete"]
+  # 记录只读；写/删必须走 console 端点以触发校验、引用完整性与删除保护。
+  - apiGroups: ["show-data.halo.run"]
+    resources: ["showrecords"]
+    verbs: ["get", "list"]
+  # 记录写入：自定义端点（含校验）。
+  - apiGroups: ["console.api.show-data.halo.run"]
+    resources: ["records"]
+    verbs: ["create", "update", "delete"]
+  # 附件选择器：读取附件库 & 上传（editor 通常已有，这里显式声明避免角色差异）。
+  - apiGroups: ["api.console.halo.run"]
+    resources: ["attachments"]
+    verbs: ["get", "list"]
+  - nonResourceURLs: ["/apis/api.console.halo.run/v1alpha1/attachments/upload"]
+    verbs: ["create"]
+  - apiGroups: ["console.api.storage.halo.run"]
+    resources: ["attachments/upload"]
+    verbs: ["create"]
+  - apiGroups: ["storage.halo.run"]
+    resources: ["attachments", "policies", "policytemplates", "groups"]
+    verbs: ["get", "list"]
+---
+# 公开只读 API：/apis/api.show-data.halo.run/v1alpha1/showData/{path}。
+# 匿名与已登录用户都要放行：登录用户不再继承 anonymous，只聚合到 anonymous 会 403。
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: show-data-role-public
+  labels:
+    halo.run/role-template: "true"
+    halo.run/hidden: "true"
+    rbac.authorization.halo.run/aggregate-to-anonymous: "true"
+    rbac.authorization.halo.run/aggregate-to-authenticated: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "数据展示"
+    rbac.authorization.halo.run/display-name: "数据展示公开接口"
+rules:
+  - apiGroups: ["api.show-data.halo.run"]
+    resources: ["showData"]
+    verbs: ["get", "list"]

@@ -1,0 +1,20 @@
+# Normalize text files to LF in the repository.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Shell scripts and the Gradle wrapper must stay LF to be executable.
+*.sh text eol=lf
+gradlew text eol=lf
+
+# Binary assets.
+*.jar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

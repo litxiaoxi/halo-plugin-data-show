@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>数据展示 · 控制台页面原型</title>
+<style>
+  :root{
+    --primary:#4CCBA0;
+    --primary-600:#38b98b;
+    --primary-50:#edfaf5;
+    --primary-ink:#0b6b50;
+    --ink:#0E1731;
+    --text:#1f2937;
+    --muted:#6b7280;
+    --faint:#9aa1ad;
+    --border:#e6e8ee;
+    --border-strong:#d8dce5;
+    --bg:#f5f6f8;
+    --card:#ffffff;
+    --danger:#d71d1d;
+    --danger-50:#fdf1f1;
+    --amber:#b7791f;
+    --amber-50:#fdf6e7;
+    --navy-50:#eef1f8;
+    --shadow:0 1px 2px rgba(14,23,49,.05), 0 1px 3px rgba(14,23,49,.04);
+    --shadow-lg:0 24px 64px rgba(14,23,49,.22), 0 2px 8px rgba(14,23,49,.08);
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  [hidden]{display:none!important}
+  button{font-family:inherit}
+  .sprite{display:none}
+  .ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  .ic.dots{fill:currentColor;stroke:none;opacity:.5}
+
+  /* ---------- shell ---------- */
+  .app{display:flex;height:100vh;min-width:1180px;overflow:hidden}
+  .sidebar{
+    width:248px;flex:0 0 248px;background:#fff;border-right:1px solid var(--border);
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .brand{height:64px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--border)}
+  .brand__logo{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#063d2f;
+    background:linear-gradient(145deg,#63dcb5,#3fbf93);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .brand__name{font-weight:700;letter-spacing:.2px;color:var(--ink);font-size:15px}
+  .brand__badge{font-size:10px;color:var(--faint);border:1px solid var(--border);border-radius:4px;padding:1px 4px;margin-left:auto}
+  .search{margin:12px 14px 4px;height:34px;border-radius:7px;background:#f4f5f7;display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--faint)}
+  .search span{font-size:12.5px}
+  .search kbd{margin-left:auto;font-size:10px;color:#a7adb8;border:1px solid #dfe2e8;border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff}
+  .nav{flex:1;overflow:auto;padding:8px 10px 14px}
+  .nav__label{font-size:11px;color:var(--faint);padding:12px 10px 6px;letter-spacing:.06em;font-weight:600}
+  .nav__item{
+    height:35px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:7px;color:#4b5563;
+    cursor:pointer;position:relative;font-size:13.5px;
+  }
+  .nav__item:hover{background:#f6f7f9;color:var(--ink)}
+  .nav__item .ic{color:#8b93a1}
+  .nav__item.active{background:var(--primary-50);color:var(--primary-ink);font-weight:600}
+  .nav__item.active .ic{color:var(--primary-600)}
+  .nav__item.active::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--primary)}
+  .nav__count{margin-left:auto;font-size:11px;color:var(--primary-ink);background:#fff;border:1px solid #cdeee1;border-radius:999px;padding:0 6px;line-height:17px;font-weight:600}
+  .profile{border-top:1px solid var(--border);padding:12px 14px;display:flex;align-items:center;gap:10px}
+  .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(145deg,#0E1731,#2c3d68);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
+  .profile__name{font-size:13px;font-weight:600;color:var(--ink);line-height:1.2}
+  .profile__role{font-size:11px;color:var(--faint)}
+  .profile .ic{margin-left:auto;color:#a7adb8}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg)}
+  .topbar{height:64px;flex:0 0 64px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+  .topbar__title{display:flex;align-items:center;gap:10px}
+  .topbar__title h1{font-size:16px;margin:0;color:var(--ink);font-weight:700;letter-spacing:.1px}
+  .pill-proto{font-size:10.5px;font-weight:600;color:var(--primary-ink);background:var(--primary-50);border:1px solid #cdeee1;border-radius:999px;padding:2px 8px}
+  .topbar__sub{font-size:12px;color:var(--faint);margin-left:2px}
+  .topbar__right{display:flex;align-items:center;gap:8px}
+  .icon-btn{width:32px;height:32px;border-radius:7px;border:1px solid transparent;background:transparent;color:#6b7280;display:grid;place-items:center;cursor:pointer}
+  .icon-btn:hover{background:#f4f5f7;color:var(--ink)}
+  .topbar__avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(145deg,#0E1731,#2c3d68);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;margin-left:6px}
+
+  .tabbar{height:48px;flex:0 0 48px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:28px}
+  .tab{height:48px;display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13.5px;cursor:pointer;border:0;background:transparent;padding:0;position:relative;font-weight:500}
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--ink);font-weight:600}
+  .tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--primary);border-radius:2px 2px 0 0}
+  .tab__count{font-size:11px;color:#8b93a1;background:#f2f3f6;border-radius:999px;padding:0 6px;line-height:17px}
+  .tab.active .tab__count{color:var(--primary-ink);background:var(--primary-50)}
+  .tabbar__hint{margin-left:auto;font-size:11.5px;color:var(--faint);display:flex;align-items:center;gap:6px}
+
+  .content{flex:1;min-height:0;overflow:auto;padding:22px 24px 28px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:16px;gap:16px}
+  .page-head h2{margin:0;font-size:18px;color:var(--ink);letter-spacing:-.01em}
+  .page-head p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+  .page-head__actions{display:flex;align-items:center;gap:8px}
+
+  /* ---------- controls ---------- */
+  .btn{height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--border-strong);background:#fff;color:#374151;font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;font-weight:500}
+  .btn:hover{border-color:#c8cdd7;background:#fcfcfd}
+  .btn .ic{width:15px;height:15px}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#063d2f;font-weight:600}
+  .btn.primary:hover{background:var(--primary-600);border-color:var(--primary-600)}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  .btn.ghost:hover{background:#f4f5f7;color:var(--ink)}
+  .btn.small{height:29px;padding:0 10px;font-size:12.5px;border-radius:6px}
+  .btn.danger{color:var(--danger)}
+  .btn.danger:hover{background:var(--danger-50);border-color:#f2caca}
+  .linkbtn{border:0;background:transparent;color:var(--muted);font-size:12.5px;cursor:pointer;padding:4px 6px;border-radius:5px;white-space:nowrap;flex:0 0 auto}
+  .linkbtn:hover{background:#f4f5f7;color:var(--ink)}
+  .linkbtn.danger:hover{color:var(--danger);background:var(--danger-50)}
+
+  .chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:5px;font-size:11px;font-weight:600;background:#f1f2f5;color:#5b6270;white-space:nowrap}
+  .chip.mint{background:var(--primary-50);color:var(--primary-ink)}
+  .chip.navy{background:var(--navy-50);color:#3b4a75}
+  .chip.amber{background:var(--amber-50);color:var(--amber)}
+  .chip.gray{background:#f3f4f6;color:#8b93a1}
+  .chip.danger{background:var(--danger-50);color:var(--danger)}
+  .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
+
+  .switch{width:34px;height:19px;border-radius:999px;background:#d8dce5;position:relative;cursor:pointer;transition:background .16s ease;flex:0 0 auto;border:0;padding:0}
+  .switch::after{content:"";position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18);transition:left .16s ease}
+  .switch.on{background:var(--primary)}
+  .switch.on::after{left:17px}
+  .switch-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card__head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);gap:12px}
+  .card__title{font-size:13.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .card__sub{font-size:11.5px;color:var(--faint)}
+  .card__body{padding:16px}
+
+  /* ---------- types page ---------- */
+  .split{display:grid;grid-template-columns:296px minmax(0,1fr);gap:18px;align-items:stretch;height:calc(100vh - 64px - 48px - 22px - 28px - 52px);min-height:560px}
+  .type-list{display:flex;flex-direction:column;min-height:0}
+  .type-list__body{padding:8px;overflow:auto;flex:1}
+  .type-item{display:flex;gap:10px;align-items:center;padding:10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+  .type-item:hover{background:#f8f9fb}
+  .type-item.active{background:var(--primary-50);border-color:#d6f2e7}
+  .type-item__icon{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:#f2f3f6;color:#5b6270;flex:0 0 auto}
+  .type-item.active .type-item__icon{background:#fff;color:var(--primary-ink);box-shadow:0 1px 2px rgba(14,23,49,.06)}
+  .type-item__name{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .type-item__meta{font-size:11.5px;color:var(--faint);margin-top:1px}
+  .type-item__dot{width:6px;height:6px;border-radius:50%;background:var(--primary);margin-left:auto;opacity:0}
+  .type-item.active .type-item__dot{opacity:1}
+  .type-list__foot{border-top:1px solid var(--border);padding:10px 14px;font-size:11.5px;color:var(--faint);display:flex;align-items:center;gap:6px}
+
+  .editor{display:flex;flex-direction:column;min-height:0}
+  .editor__head{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 18px 14px;border-bottom:1px solid var(--border);gap:14px}
+  .editor__title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .editor__title h3{margin:0;font-size:16px;color:var(--ink);font-weight:700}
+  .editor__meta{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:11.5px;color:var(--faint)}
+  .editor__meta b{color:var(--text);font-weight:600}
+  .editor__actions{display:flex;gap:8px}
+  .field-head,.field-row{display:grid;grid-template-columns:26px 148px minmax(0,1fr) 128px 104px;align-items:center;gap:10px;padding:0 16px}
+  .field-head{height:36px;background:#fafbfc;border-bottom:1px solid var(--border);font-size:10.5px;letter-spacing:.06em;color:var(--faint);font-weight:700;text-transform:uppercase}
+  .field-row{height:47px;border-bottom:1px solid #f0f1f4;background:#fff}
+  .field-row:hover{background:#fcfdfd}
+  .field-row:last-of-type{border-bottom:0}
+  .field-row .drag{color:#b3b9c4;display:grid;place-items:center;cursor:grab}
+  .field-key{font-size:12.5px;color:#374151;display:flex;align-items:center;gap:6px;min-width:0}
+  .field-key span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .field-label{font-size:13px;color:var(--ink);display:flex;align-items:center;gap:7px;min-width:0}
+  .field-label small{font-size:11px;color:var(--faint);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .type-pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:5px;background:#f4f5f7;color:#58606e;font-size:11px;font-weight:600;letter-spacing:.01em;width:max-content}
+  .type-pill.image{background:#eef7ff;color:#2d6c9e}
+  .type-pill.video{background:#f3efff;color:#6b4bb8}
+  .type-pill.list{background:#fff6e8;color:#9a6712}
+  .type-pill.select{background:#eefaf4;color:#176b52}
+  .row-actions{display:flex;justify-content:flex-end;gap:2px}
+  .field-config{margin:0 16px 12px;padding:14px;border:1px dashed #dfe3ea;border-radius:8px;background:#fbfcfd;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px 16px}
+  .field-config .full{grid-column:1 / -1}
+  .cfg-label{font-size:11px;color:var(--faint);font-weight:600;margin-bottom:5px}
+  .cfg-input{height:32px;border:1px solid var(--border-strong);border-radius:6px;background:#fff;display:flex;align-items:center;padding:0 9px;font-size:12.5px;color:#374151}
+  .cfg-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .cfg-chip{height:24px;display:inline-flex;align-items:center;gap:5px;padding:0 8px;border-radius:5px;background:#fff;border:1px solid var(--border);font-size:12px;color:#4b5563}
+  .cfg-chip .x{color:#a7adb8;font-size:11px}
+  .cfg-add{height:24px;padding:0 8px;border:1px dashed #cfd5df;border-radius:5px;background:#fff;color:var(--faint);font-size:12px;cursor:pointer}
+  .field-note{display:flex;align-items:center;gap:7px;padding:10px 16px 13px;font-size:11.5px;color:var(--faint);border-top:1px solid #f0f1f4;margin-top:auto}
+  .field-note .ic{width:14px;height:14px;color:#9aa1ad}
+
+  /* ---------- records page ---------- */
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .toolbar-select{height:34px;border:1px solid var(--border-strong);border-radius:7px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;color:#374151;cursor:pointer;min-width:180px}
+  .toolbar-select .ic{color:#9aa1ad;margin-left:auto}
+  .searchbox{height:34px;border:1px solid var(--border-strong);border-radius:7px;background:#fff;display:flex;align-items:center;gap:7px;padding:0 10px;color:var(--faint);font-size:12.5px;width:230px}
+  .toolbar__right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .table-card{overflow:hidden}
+  table.data{width:100%;border-collapse:collapse;table-layout:fixed}
+  table.data th{height:38px;background:#fafbfc;border-bottom:1px solid var(--border);font-size:10.5px;letter-spacing:.06em;color:var(--faint);font-weight:700;text-transform:uppercase;text-align:left;padding:0 14px;white-space:nowrap}
+  table.data td{padding:11px 14px;border-bottom:1px solid #f0f1f4;vertical-align:middle;font-size:13px}
+  table.data tr:last-child td{border-bottom:0}
+  table.data tbody tr:hover{background:#fcfdfd}
+  table.data tr.is-off td{color:#9aa1ad}
+  table.data tr.is-off .rec-title{color:#8b93a1}
+  .col-drag{width:30px;color:#b3b9c4;text-align:center}
+  .rec-title{font-weight:600;color:var(--ink);display:block}
+  .rec-sub{font-size:11.5px;color:var(--faint);margin-top:1px;display:block;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .thumb{width:64px;height:38px;border-radius:6px;position:relative;overflow:hidden;background:#e9ecf2;box-shadow:inset 0 0 0 1px rgba(14,23,49,.04)}
+  .thumb::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+  .thumb::before{content:"";position:absolute;left:calc(50% - 1px);top:calc(50% - 4px);border-left:6px solid #0E1731;border-top:4px solid transparent;border-bottom:4px solid transparent;z-index:2;opacity:.72}
+  .thumb.v1{background:linear-gradient(135deg,#f6b26b,#e06b4e 55%,#7c3f4a)}
+  .thumb.v2{background:linear-gradient(135deg,#9ec9e8,#5b8fc7 58%,#2f4a76)}
+  .thumb.v3{background:linear-gradient(135deg,#f3b5c7,#c76b8e 55%,#5d3350)}
+  .empty{color:#c2c7d1}
+  .weight{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+  .weight b{font-weight:600;color:var(--ink)}
+  .weight .arrows{display:inline-flex;flex-direction:column;line-height:0;color:#b3b9c4}
+  .weight .arrows svg{width:10px;height:10px}
+  .status-cell{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+  .status-cell.off{color:#a7adb8}
+  .row-btns{display:flex;justify-content:flex-end;gap:2px}
+  .table-foot{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-top:1px solid var(--border);font-size:12px;color:var(--faint);background:#fcfcfd}
+  .pager{display:flex;gap:4px}
+  .pager button{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--muted);font-size:12px;cursor:pointer}
+  .pager button.active{background:var(--primary-50);border-color:#cdeee1;color:var(--primary-ink);font-weight:700}
+  .hint-strip{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:11.5px;color:var(--faint)}
+  .hint-strip .ic{width:14px;height:14px;color:#9aa1ad}
+
+  /* ---------- endpoints page ---------- */
+  .ep-split{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:18px;align-items:start}
+  .ep-list{overflow:hidden}
+  .ep-row{display:grid;grid-template-columns:minmax(0,1fr) 132px 124px 74px;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #f0f1f4;cursor:pointer}
+  .ep-row:last-child{border-bottom:0}
+  .ep-row:hover{background:#fcfdfd}
+  .ep-row.active{background:var(--primary-50);box-shadow:inset 3px 0 0 var(--primary)}
+  .ep-path{font-size:13.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .ep-url{font-size:11px;color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:430px}
+  .ep-mid{display:flex;flex-direction:column;gap:4px}
+  .ep-meta{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ep-status{display:flex;justify-content:flex-end;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+  .ep-detail{display:flex;flex-direction:column;min-height:520px}
+  .ep-detail__head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .ep-detail__title{font-size:16px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .ep-detail__desc{font-size:12px;color:var(--faint);margin-top:3px}
+  .config-grid{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:13px 18px;border-bottom:1px solid var(--border)}
+  .config-item__k{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:700}
+  .config-item__v{font-size:13px;color:var(--ink);margin-top:3px;display:flex;align-items:center;gap:6px}
+  .url-box{margin:16px 18px;border:1px solid var(--border-strong);border-radius:8px;background:#fafbfc;overflow:hidden}
+  .url-box__label{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:9px 12px 0}
+  .url-box__row{display:flex;align-items:center;gap:8px;padding:8px 12px 11px}
+  .url-box code{font-size:11px;color:#334155;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+  .params-box{margin:0 18px;border:1px solid var(--border);border-radius:8px;padding:11px 12px;background:#fff}
+  .params-box__row{display:flex;align-items:center;gap:8px;font-size:12px;color:#4b5563;padding:3px 0}
+  .params-box__row .k{font-family:"SFMono-Regular",Consolas,monospace;color:#2f6f8f;background:#f2f8fb;border-radius:4px;padding:1px 5px}
+  .detail-actions{display:flex;gap:8px;padding:16px 18px;margin-top:auto;border-top:1px solid var(--border);background:#fcfcfd;border-radius:0 0 var(--radius) var(--radius)}
+  .detail-actions .btn.primary{margin-right:2px}
+  .recent{display:flex;align-items:center;gap:8px;padding:10px 18px;font-size:11.5px;color:var(--faint);border-bottom:1px solid #f0f1f4}
+  .dot-ok{width:6px;height:6px;border-radius:50%;background:var(--primary)}
+
+  /* ---------- modal ---------- */
+  .backdrop{position:fixed;inset:0;background:rgba(14,23,49,.44);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:60;padding:24px}
+  .backdrop.show{display:flex}
+  .modal{background:#fff;border-radius:12px;box-shadow:var(--shadow-lg);width:720px;max-width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;animation:pop .16s ease-out}
+  .modal.wide{width:920px}
+  @keyframes pop{from{transform:translateY(6px) scale(.995);opacity:.6}to{transform:none;opacity:1}}
+  .modal__head{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 22px 15px;border-bottom:1px solid var(--border)}
+  .modal__head h3{margin:0;font-size:16px;color:var(--ink);font-weight:700;display:flex;align-items:center;gap:8px}
+  .modal__head p{margin:4px 0 0;font-size:12px;color:var(--faint);display:flex;align-items:center;gap:6px}
+  .modal__body{padding:18px 22px 20px;overflow:auto}
+  .modal__foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:13px 22px;border-top:1px solid var(--border);background:#fcfcfd}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 18px}
+  .form-grid .full{grid-column:1/-1}
+  .form-item label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#374151;margin-bottom:6px}
+  .req{color:var(--danger);font-size:11px}
+  .input,.textarea,.selectish{width:100%;border:1px solid var(--border-strong);border-radius:7px;background:#fff;color:var(--ink);font-size:13px;font-family:inherit;outline:none;transition:border-color .12s,box-shadow .12s}
+  .input{height:35px;padding:0 10px}
+  .textarea{min-height:74px;padding:8px 10px;resize:vertical;line-height:1.55}
+  .input:focus,.textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(76,203,160,.16)}
+  .input.with-suffix{display:flex;align-items:center;padding:0;overflow:hidden}
+  .input.with-suffix input{flex:1;border:0;outline:none;height:33px;padding:0 10px;font:inherit;color:var(--ink);background:transparent;min-width:0}
+  .input.with-suffix span{font-size:11.5px;color:var(--faint);padding:0 10px;border-left:1px solid var(--border);height:20px;display:flex;align-items:center}
+  .selectish{height:35px;padding:0 10px;display:flex;align-items:center;gap:8px;cursor:pointer;color:#374151}
+  .selectish .ic{margin-left:auto;color:#9aa1ad}
+  .attach{display:flex;align-items:center;gap:10px;border:1px dashed #cfd5df;border-radius:7px;background:#fbfcfd;padding:9px 10px;min-height:52px;cursor:pointer}
+  .attach:hover{border-color:#b9c1cd;background:#f9fafb}
+  .attach__icon{width:32px;height:32px;border-radius:7px;background:#eef7f3;color:var(--primary-ink);display:grid;place-items:center;flex:0 0 auto}
+  .attach__name{font-size:12.5px;color:#374151;font-weight:500;word-break:break-all}
+  .attach__hint{font-size:11px;color:var(--faint);margin-top:1px}
+  .attach__thumb{width:46px;height:32px;border-radius:5px;flex:0 0 auto;background:linear-gradient(135deg,#f6b26b,#c0564a 60%,#5f3340);box-shadow:inset 0 0 0 1px rgba(14,23,49,.05)}
+  .attach__thumb.video{background:linear-gradient(135deg,#22314f,#3b5d8a)}
+  .taginput{min-height:35px;border:1px solid var(--border-strong);border-radius:7px;background:#fff;display:flex;align-items:center;gap:6px;padding:4px 7px;flex-wrap:wrap}
+  .tag{height:23px;display:inline-flex;align-items:center;gap:5px;padding:0 7px;border-radius:5px;background:var(--primary-50);color:var(--primary-ink);font-size:11.5px;font-weight:600}
+  .tag .x{color:#7fc9b0;font-size:11px}
+  .taginput input{border:0;outline:none;flex:1;min-width:80px;font:inherit;font-size:12.5px;padding:2px 2px;color:var(--ink)}
+  .form-divider{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:4px 0 0;color:var(--faint);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+  .form-divider::after{content:"";height:1px;background:var(--border);flex:1}
+  .system-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--border);border-radius:8px;background:#fbfcfd;padding:10px 12px}
+  .system-row__left{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#374151}
+  .system-row__left .muted{font-size:11px;color:var(--faint)}
+  .form-hint{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--faint);margin-top:7px}
+  .modal__hint{display:flex;align-items:center;gap:7px;background:var(--primary-50);border:1px solid #d6f2e7;color:var(--primary-ink);border-radius:7px;padding:8px 10px;font-size:11.5px;margin-bottom:16px}
+
+  /* tester */
+  .tester-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0;border-top:0}
+  .tester-left{padding:18px 20px;border-right:1px solid var(--border)}
+  .tester-right{padding:18px 20px;display:flex;flex-direction:column;min-width:0;background:#fcfdfd}
+  .req-line{display:flex;align-items:center;gap:0;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;background:#fff}
+  .method{height:36px;display:flex;align-items:center;padding:0 10px;background:var(--primary-50);color:var(--primary-ink);font-size:11.5px;font-weight:700;border-right:1px solid #d6f2e7;letter-spacing:.03em}
+  .req-line code{flex:1;min-width:0;font-size:10.5px;color:#334155;padding:0 10px;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+  .req-line .btn{height:36px;border-radius:0;border:0;border-left:1px solid var(--border);background:#fff}
+  .param-table{margin-top:14px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .param-row{display:grid;grid-template-columns:1fr 1fr 28px;align-items:center;border-bottom:1px solid #f0f1f4}
+  .param-row:last-child{border-bottom:0}
+  .param-row .h{background:#fafbfc;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:7px 10px}
+  .param-row .c{padding:8px 10px;font-size:12px;color:#374151}
+  .param-row .c.mono{font-family:"SFMono-Regular",Consolas,monospace;color:#2f6f8f}
+  .tester-label{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:700;margin:16px 0 7px}
+  .resp-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .status-ok{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:5px;background:var(--primary-50);color:var(--primary-ink);font-size:11.5px;font-weight:700}
+  .metric{font-size:11.5px;color:var(--faint)}
+  .metric b{color:#4b5563;font-weight:600}
+  .json{flex:1;margin:0;border-radius:8px;background:var(--ink);color:#dbe3f4;padding:14px 16px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:11.5px;line-height:1.72;overflow:auto;min-height:320px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+  .json .k{color:#8fe3c4}
+  .json .s{color:#ffd58a}
+  .json .n{color:#9fc6ff}
+  .json .p{color:#7f8aa3}
+  .tester-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+  .curl{font-family:"SFMono-Regular",Consolas,monospace;font-size:11px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;font-size:12.5px;padding:9px 14px;border-radius:8px;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.18s ease;z-index:90}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.4"/><rect x="14" y="14" width="6.5" height="6.5" rx="1.4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h6.5L19 9v11.5H7z"/><path d="M13.5 3.5V9H19"/><path d="M9.5 13h7M9.5 16.5h5"/></symbol>
+  <symbol id="i-page" viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3.5h10a2 2 0 0 1 2 2V17"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 3v-5.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h6M9 14.5h4"/></symbol>
+  <symbol id="i-attach" viewBox="0 0 24 24"><path d="m9 12.5 5.4-5.4a3 3 0 1 1 4.2 4.2l-7 7a4.5 4.5 0 1 1-6.4-6.4L12 6.2"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 2-2 0-1.4 1-2 2.3-2H18a2.5 2.5 0 0 0 2.5-2.5C20.5 7.6 16.7 3.5 12 3.5Z"/><circle cx="8.4" cy="10" r="1"/><circle cx="12" cy="7.4" r="1"/><circle cx="15.6" cy="9.4" r="1"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.5 8.5 4.6L12 12.7 3.5 8.1z"/><path d="m3.5 12.4 8.5 4.6 8.5-4.6"/><path d="m3.5 16.6 8.5 4.6 8.5-4.6"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.6" rx="7" ry="3"/><path d="M5 5.6v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/><path d="M5 11.6v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.6 20c.3-3.1 2.6-5.2 5.4-5.2s5.1 2.1 5.4 5.2"/><path d="M15.4 5.4a3 3 0 0 1 0 5.8M17.2 14.5c2 .5 3.4 2.2 3.6 4.6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a7.6 7.6 0 0 0 0-5l1.7-1.3-2-3.4-2 .8a7.7 7.7 0 0 0-4.3-2.5L12.4 1h-4l-.4 2.1a7.7 7.7 0 0 0-4.3 2.5l-2-.8-2 3.4 1.7 1.3a7.6 7.6 0 0 0 0 5l-1.7 1.3 2 3.4 2-.8a7.7 7.7 0 0 0 4.3 2.5l.4 2.1h4l.4-2.1a7.7 7.7 0 0 0 4.3-2.5l2 .8 2-3.4z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M7 7l.8 13h8.4L17 7"/><path d="M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m4 11 16-7-7 16-2.4-6.6z"/><path d="M10.6 13.4 20 4"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- ============ sidebar ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand__logo"><svg class="ic" style="width:17px;height:17px"><use href="#i-db"/></svg></div>
+      <div class="brand__name">Halo</div>
+      <div class="brand__badge">2.27</div>
+    </div>
+
+    <div class="search">
+      <svg class="ic" style="width:14px;height:14px"><use href="#i-search"/></svg>
+      <span>搜索</span>
+      <kbd>Ctrl K</kbd>
+    </div>
+
+    <nav class="nav">
+      <div class="nav__item"><svg class="ic"><use href="#i-grid"/></svg>概览</div>
+      <div class="nav__label">内容</div>
+      <div class="nav__item"><svg class="ic"><use href="#i-file"/></svg>文章</div>
+      <div class="nav__item"><svg class="ic"><use href="#i-page"/></svg>独立页面</div>
+      <div class="nav__item"><svg class="ic"><use href="#i-comment"/></svg>评论</div>
+      <div class="nav__item"><svg class="ic"><use href="#i-attach"/></svg>附件</div>
+      <div class="nav__item active"><svg class="ic"><use href="#i-db"/></svg>数据展示<span class="nav__count">3</span></div>
+      <div class="nav__label">外观</div>
+      <div class="nav__item"><svg class="ic"><use href="#i-palette"/></svg>主题</div>
+      <div class="nav__item"><svg class="ic"><use href="#i-layers"/></svg>菜单</div>
+      <div class="nav__label">系统</div>
+      <div class="nav__item"><svg class="ic"><use href="#i-layers"/></svg>插件</div>
+      <div class="nav__item"><svg class="ic"><use href="#i-users"/></svg>用户</div>
+      <div class="nav__item"><svg class="ic"><use href="#i-settings"/></svg>设置</div>
+    </nav>
+
+    <div class="profile">
+      <div class="avatar">L</div>
+      <div>
+        <div class="profile__name">Litx</div>
+        <div class="profile__role">超级管理员</div>
+      </div>
+      <svg class="ic"><use href="#i-chevron"/></svg>
+    </div>
+  </aside>
+
+  <!-- ============ main ============ -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar__title">
+        <h1>数据展示</h1>
+        <span class="pill-proto">页面原型</span>
+        <span class="topbar__sub">类型、字段、条目与公开接口</span>
+      </div>
+      <div class="topbar__right">
+        <button class="icon-btn" title="查看文档"><svg class="ic"><use href="#i-code"/></svg></button>
+        <button class="icon-btn" title="帮助"><svg class="ic"><use href="#i-info"/></svg></button>
+        <div class="topbar__avatar">L</div>
+      </div>
+    </header>
+
+    <div class="tabbar">
+      <button class="tab active" data-tab="types">类型与字段<span class="tab__count">4</span></button>
+      <button class="tab" data-tab="records">数据条目<span class="tab__count">91</span></button>
+      <button class="tab" data-tab="endpoints">接口<span class="tab__count">3</span></button>
+      <div class="tabbar__hint"><svg class="ic" style="width:13px;height:13px"><use href="#i-info"/></svg>新增字段无需重装插件</div>
+    </div>
+
+    <div class="content">
+      <!-- ================= TYPES ================= -->
+      <section class="panel" data-panel="types">
+        <div class="page-head">
+          <div>
+            <h2>类型与字段</h2>
+            <p>类型是数据定义，字段决定动态表单与接口返回的形状。</p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn ghost"><svg class="ic"><use href="#i-external"/></svg>查看调用示例</button>
+            <button class="btn primary"><svg class="ic"><use href="#i-plus"/></svg>新建类型</button>
+          </div>
+        </div>
+
+        <div class="split">
+          <!-- type list -->
+          <div class="card type-list">
+            <div class="card__head">
+              <div class="card__title">类型 <span class="card__sub">4 个</span></div>
+              <button class="btn small ghost"><svg class="ic"><use href="#i-plus"/></svg>新建</button>
+            </div>
+            <div class="type-list__body">
+              <div class="type-item active">
+                <div class="type-item__icon"><svg class="ic"><use href="#i-play"/></svg></div>
+                <div>
+                  <div class="type-item__name">视频 <span class="chip mint">video</span></div>
+                  <div class="type-item__meta">8 个字段 · 3 条数据 · 被 2 个接口引用</div>
+                </div>
+                <span class="type-item__dot"></span>
+              </div>
+              <div class="type-item">
+                <div class="type-item__icon"><svg class="ic"><use href="#i-layers"/></svg></div>
+                <div>
+                  <div class="type-item__name">导航链接 <span class="chip">nav-link</span></div>
+                  <div class="type-item__meta">6 个字段 · 74 条数据</div>
+                </div>
+              </div>
+              <div class="type-item">
+                <div class="type-item__icon"><svg class="ic"><use href="#i-palette"/></svg></div>
+                <div>
+                  <div class="type-item__name">导航分组 <span class="chip">nav-group</span></div>
+                  <div class="type-item__meta">4 个字段 · 6 条数据</div>
+                </div>
+              </div>
+              <div class="type-item">
+                <div class="type-item__icon"><svg class="ic"><use href="#i-search"/></svg></div>
+                <div>
+                  <div class="type-item__name">搜索引擎 <span class="chip">nav-engine</span></div>
+                  <div class="type-item__meta">6 个字段 · 8 条数据</div>
+                </div>
+              </div>
+            </div>
+            <div class="type-list__foot"><svg class="ic" style="width:14px;height:14px"><use href="#i-info"/></svg>类型与字段都是数据，保存即生效</div>
+          </div>
+
+          <!-- field editor -->
+          <div class="card editor">
+            <div class="editor__head">
+              <div>
+                <div class="editor__title">
+                  <h3>视频</h3>
+                  <span class="chip mint">video</span>
+                  <span class="chip gray">已启用</span>
+                </div>
+                <div class="editor__meta">
+                  <span><b>8</b> 个字段</span>
+                  <span><b>3</b> 条数据</span>
+                  <span>被 <b>2</b> 个接口引用</span>
+                </div>
+              </div>
+              <div class="editor__actions">
+                <button class="btn"><svg class="ic"><use href="#i-play"/></svg>预览表单</button>
+                <button class="btn primary"><svg class="ic"><use href="#i-plus"/></svg>新建字段</button>
+              </div>
+            </div>
+
+            <div class="field-head">
+              <span></span><span>字段标识</span><span>显示名</span><span>控件类型</span><span style="text-align:right">操作</span>
+            </div>
+
+            <div class="field-row">
+              <span class="drag"><svg class="ic dots"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>
+              <div class="field-key mono"><span>title</span></div>
+              <div class="field-label">标题 <small>视频名称</small></div>
+              <span class="type-pill">text</span>
+              <div class="row-actions"><button class="linkbtn">编辑</button><button class="linkbtn danger">删除</button></div>
+            </div>
+
+            <div class="field-row">
+              <span class="drag"><svg class="ic dots"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>
+              <div class="field-key mono"><span>subtitle</span></div>
+              <div class="field-label">副标题 <small>一句文案</small></div>
+              <span class="type-pill">textarea</span>
+              <div class="row-actions"><button class="linkbtn">编辑</button><button class="linkbtn danger">删除</button></div>
+            </div>
+
+            <div class="field-row">
+              <span class="drag"><svg class="ic dots"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>
+              <div class="field-key mono"><span>cover</span></div>
+              <div class="field-label">封面 <small>附件路径</small></div>
+              <span class="type-pill image">image</span>
+              <div class="row-actions"><button class="linkbtn">编辑</button><button class="linkbtn danger">删除</button></div>
+            </div>
+
+            <div class="field-row">
+              <span class="drag"><svg class="ic dots"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>
+              <div class="field-key mono"><span>mediaUrl</span></div>
+              <div class="field-label">视频地址 <small>mp4 / 外链</small></div>
+              <span class="type-pill video">video</span>
+              <div class="row-actions"><button class="linkbtn">编辑</button><button class="linkbtn danger">删除</button></div>
+            </div>
+
+            <div class="field-row">
+              <span class="drag"><svg class="ic dots"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>
+              <div class="field-key mono"><span>duration</span></div>
+              <div class="field-label">时长 <small>秒</small></div>
+              <span class="type-pill">number</span>
+              <div class="row-actions"><button class="linkbtn">编辑</button><button class="linkbtn danger">删除</button></div>
+            </div>
+
+            <div class="field-row">
+              <span class="drag"><svg class="ic dots"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>
+              <div class="field-key mono"><span>place</span></div>
+              <div class="field-label">地点 <small>下拉选择</small></div>
+              <span class="type-pill select">select</span>
+              <div class="row-actions"><button class="linkbtn">编辑</button><button class="linkbtn danger">删除</button></div>
+            </div>
+
+            <div class="field-row">
+              <span class="drag"><svg class="ic dots"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>
+              <div class="field-key mono"><span>occurredAt</span></div>
+              <div class="field-label">拍摄日期 <small>日期选择</small></div>
+              <span class="type-pill">date</span>
+              <div class="row-actions"><button class="linkbtn">编辑</button><button class="linkbtn danger">删除</button></div>
+            </div>
+
+            <div class="field-row">
+              <span class="drag"><svg class="ic dots"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span>
+              <div class="field-key mono"><span>tags</span></div>
+              <div class="field-label">标签 <small>多值，输出数组</small></div>
+              <span class="type-pill list">list</span>
+              <div class="row-actions"><button class="linkbtn">编辑</button><button class="linkbtn danger">删除</button></div>
+            </div>
+
+            <div class="field-config">
+              <div>
+                <div class="cfg-label">控件类型</div>
+                <div class="cfg-input">list <svg class="ic" style="width:13px;height:13px;margin-left:auto;color:#9aa1ad"><use href="#i-chevron"/></svg></div>
+              </div>
+              <div>
+                <div class="cfg-label">列表分隔符</div>
+                <div class="cfg-input mono">|</div>
+              </div>
+              <div>
+                <div class="cfg-label">最大条数</div>
+                <div class="cfg-input">20</div>
+              </div>
+              <div class="full">
+                <div class="cfg-label">默认值</div>
+                <div class="cfg-input" style="color:#9aa1ad">未设置</div>
+              </div>
+              <div class="full">
+                <div class="cfg-label">字段说明</div>
+                <div class="cfg-input" style="color:#6b7280">标签、图集等多值内容，接口输出为数组；值内含 <span class="mono" style="color:#9a6712">|</span> 时保存会提示。</div>
+              </div>
+            </div>
+
+            <div class="field-note">
+              <svg class="ic"><use href="#i-info"/></svg>
+              删除字段会保留底层数据；重建同 key 的字段即可恢复。改 key 仅在无数据时允许。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RECORDS ================= -->
+      <section class="panel" data-panel="records" hidden>
+        <div class="page-head">
+          <div>
+            <h2>数据条目</h2>
+            <p>按类型维护展示内容；表单由字段定义实时生成。</p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn ghost"><svg class="ic"><use href="#i-external"/></svg>前台预览</button>
+            <button class="btn primary" data-open="record"><svg class="ic"><use href="#i-plus"/></svg>新建条目</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-select">视频 <span class="chip mint">3 条</span><svg class="ic"><use href="#i-chevron"/></svg></div>
+          <div class="searchbox"><svg class="ic" style="width:14px;height:14px"><use href="#i-search"/></svg>搜索标题、地点…</div>
+          <div class="toolbar__right">
+            <span class="chip gray">按权重升序</span>
+            <button class="btn small"><svg class="ic"><use href="#i-chevron"/></svg>全部状态</button>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <table class="data">
+            <thead>
+              <tr>
+                <th class="col-drag"></th>
+                <th style="width:34%">标题</th>
+                <th style="width:86px">封面</th>
+                <th style="width:110px">地点</th>
+                <th style="width:116px">拍摄日期</th>
+                <th style="width:86px">时长</th>
+                <th style="width:78px">权重</th>
+                <th style="width:118px">状态</th>
+                <th style="width:100px;text-align:right">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-drag"><svg class="ic dots"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></td>
+                <td><span class="rec-title">杨泗港的橘色</span><span class="rec-sub">总要来趟武汉吧，吹吹江滩的晚风…</span></td>
+                <td><div class="thumb v1"></div></td>
+                <td>江滩</td>
+                <td class="mono" style="font-size:12.5px;color:#4b5563">2026-05-29</td>
+                <td class="mono" style="font-size:12.5px;color:#4b5563">00:48</td>
+                <td><span class="weight"><b>10</b><span class="arrows"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="m3 5 3-2.5L9 5"/></svg><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="m3 7 3 2.5L9 7"/></svg></span></span></td>
+                <td><div class="status-cell"><button class="switch on" data-toggle aria-label="启用"></button>启用</div></td>
+                <td><div class="row-btns"><button class="linkbtn">编辑</button><button class="linkbtn danger">删除</button></div></td>
+              </tr>
+              <tr>
+                <td class="col-drag"><svg class="ic dots"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></td>
+                <td><span class="rec-title">汉口江滩的晚风</span><span class="rec-sub">风从江面来，带着汽笛声。</span></td>
+                <td><div class="thumb v2"></div></td>
+                <td class="empty">—</td>
+                <td class="mono" style="font-size:12.5px;color:#4b5563">2026-05-21</td>
+                <td class="mono" style="font-size:12.5px;color:#4b5563">01:12</td>
+                <td><span class="weight"><b>20</b><span class="arrows"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="m3 5 3-2.5L9 5"/></svg><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="m3 7 3 2.5L9 7"/></svg></span></span></td>
+                <td><div class="status-cell"><button class="switch on" data-toggle aria-label="启用"></button>启用</div></td>
+                <td><div class="row-btns"><button class="linkbtn">编辑</button><button class="linkbtn danger">删除</button></div></td>
+              </tr>
+              <tr class="is-off">
+                <td class="col-drag"><svg class="ic dots"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></td>
+                <td><span class="rec-title">长江大桥的日落</span><span class="rec-sub">桥面上，车流把光拉成线。</span></td>
+                <td><div class="thumb v3"></div></td>
+                <td>现场</td>
+                <td class="empty">—</td>
+                <td class="mono" style="font-size:12.5px">00:36</td>
+                <td><span class="weight"><b style="color:#8b93a1">30</b><span class="arrows"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="m3 5 3-2.5L9 5"/></svg><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="m3 7 3 2.5L9 7"/></svg></span></span></td>
+                <td><div class="status-cell off"><button class="switch" data-toggle aria-label="停用"></button>停用</div></td>
+                <td><div class="row-btns"><button class="linkbtn">编辑</button><button class="linkbtn danger">删除</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-foot">
+            <span>共 3 条 · 公开接口只返回启用项</span>
+            <div class="pager"><button class="active">1</button></div>
+          </div>
+        </div>
+
+        <div class="hint-strip">
+          <svg class="ic"><use href="#i-info"/></svg>
+          空字段显示灰色「—」，缺口可见但不阻断保存；前端渲染需自行容错。
+        </div>
+      </section>
+
+      <!-- ================= ENDPOINTS ================= -->
+      <section class="panel" data-panel="endpoints" hidden>
+        <div class="page-head">
+          <div>
+            <h2>接口</h2>
+            <p>一个固定路由承载无限个逻辑接口；改配置即生效。</p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn ghost"><svg class="ic"><use href="#i-code"/></svg>API 文档</button>
+            <button class="btn primary"><svg class="ic"><use href="#i-plus"/></svg>新建接口</button>
+          </div>
+        </div>
+
+        <div class="ep-split">
+          <!-- list -->
+          <div class="card ep-list">
+            <div class="card__head">
+              <div class="card__title">接口列表 <span class="card__sub">3 个</span></div>
+              <span class="chip gray">匿名只读</span>
+            </div>
+
+            <div class="ep-row active">
+              <div>
+                <div class="ep-path"><svg class="ic" style="width:14px;height:14px;color:#8b93a1"><use href="#i-code"/></svg>showVideos</div>
+                <div class="ep-url mono">/apis/api.show-data.halo.run/v1alpha1/showData/showVideos</div>
+              </div>
+              <div class="ep-mid"><span class="chip mint">single</span><span class="ep-meta">类型 video · 8 字段</span></div>
+              <div class="ep-mid"><span class="chip">weight.asc</span><span class="ep-meta">maxLimit 100</span></div>
+              <div class="ep-status"><button class="switch on" data-toggle aria-label="启用"></button></div>
+            </div>
+
+            <div class="ep-row">
+              <div>
+                <div class="ep-path"><svg class="ic" style="width:14px;height:14px;color:#8b93a1"><use href="#i-layers"/></svg>showCollection</div>
+                <div class="ep-url mono">/apis/api.show-data.halo.run/v1alpha1/showData/showCollection</div>
+              </div>
+              <div class="ep-mid"><span class="chip navy">aggregate</span><span class="ep-meta">movies + music · 2 组</span></div>
+              <div class="ep-mid"><span class="chip">每组独立 limit</span><span class="ep-meta">maxLimit 200</span></div>
+              <div class="ep-status"><button class="switch on" data-toggle aria-label="启用"></button></div>
+            </div>
+
+            <div class="ep-row">
+              <div>
+                <div class="ep-path"><svg class="ic" style="width:14px;height:14px;color:#8b93a1"><use href="#i-code"/></svg>showNav</div>
+                <div class="ep-url mono">/apis/api.show-data.halo.run/v1alpha1/showData/showNav</div>
+              </div>
+              <div class="ep-mid"><span class="chip mint">single</span><span class="ep-meta">类型 nav-link · 6 字段</span></div>
+              <div class="ep-mid"><span class="chip">weight.asc</span><span class="ep-meta">maxLimit 100</span></div>
+              <div class="ep-status"><button class="switch" data-toggle aria-label="停用"></button></div>
+            </div>
+
+            <div class="card__head" style="border-top:1px solid var(--border);border-bottom:0;background:#fcfcfd">
+              <span class="ep-meta"><svg class="ic" style="width:13px;height:13px;vertical-align:-2px"><use href="#i-info"/></svg> 匿名规则只放行 <span class="mono">showData</span> 的 get</span>
+              <span class="chip green" style="background:var(--primary-50);color:var(--primary-ink)">Cache-Control: max-age=0</span>
+            </div>
+          </div>
+
+          <!-- detail -->
+          <div class="card ep-detail">
+            <div class="ep-detail__head">
+              <div>
+                <div class="ep-detail__title">showVideos <span class="chip mint">single</span></div>
+                <div class="ep-detail__desc">首页视频分区 · 返回启用中的视频条目</div>
+              </div>
+              <button class="switch on" data-toggle aria-label="启用"></button>
+            </div>
+
+            <div class="config-grid">
+              <div class="config-item"><div class="config-item__k">类型</div><div class="config-item__v"><span class="chip">video</span> 视频</div></div>
+              <div class="config-item"><div class="config-item__k">默认排序</div><div class="config-item__v mono" style="font-size:12px">weight.asc</div></div>
+              <div class="config-item"><div class="config-item__k">返回字段</div><div class="config-item__v">全部 8 个 <span class="chip gray">白名单空</span></div></div>
+              <div class="config-item"><div class="config-item__k">最大条数</div><div class="config-item__v">100 <span class="chip gray">硬顶 200</span></div></div>
+              <div class="config-item"><div class="config-item__k">排序参数</div><div class="config-item__v">开放 <span class="chip gray">仅 weight</span></div></div>
+              <div class="config-item"><div class="config-item__k">过滤</div><div class="config-item__v"><span class="chip gray">v1 不支持</span></div></div>
+            </div>
+
+            <div class="recent"><span class="dot-ok"></span>最近请求 200 OK · 18 ms · 1.2 KB · 2 分钟前</div>
+
+            <div class="url-box">
+              <div class="url-box__label">调用地址</div>
+              <div class="url-box__row">
+                <span class="chip mint" style="font-size:10px">GET</span>
+                <code class="mono">/apis/api.show-data.halo.run/v1alpha1/showData/showVideos</code>
+                <button class="icon-btn" style="width:26px;height:26px" data-copy="/apis/api.show-data.halo.run/v1alpha1/showData/showVideos" title="复制"><svg class="ic" style="width:14px;height:14px"><use href="#i-copy"/></svg></button>
+              </div>
+            </div>
+
+            <div class="params-box">
+              <div class="params-box__row"><span class="k">limit</span><span>20</span><span class="chip gray">可选 · 默认 100</span></div>
+              <div class="params-box__row"><span class="k">offset</span><span>0</span><span class="chip gray">可选 · 默认 0</span></div>
+              <div class="params-box__row"><span class="k">sort</span><span>weight.asc</span><span class="chip gray">仅 weight</span></div>
+            </div>
+
+            <div class="detail-actions">
+              <button class="btn primary" data-open="test"><svg class="ic"><use href="#i-play"/></svg>试调</button>
+              <button class="btn"><svg class="ic"><use href="#i-edit"/></svg>编辑配置</button>
+              <button class="btn ghost danger" style="margin-left:auto">停用接口</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ================= RECORD FORM MODAL ================= -->
+<div class="backdrop" id="modal-record">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="新建条目">
+    <div class="modal__head">
+      <div>
+        <h3>新建条目 <span class="chip mint">视频</span></h3>
+        <p><svg class="ic" style="width:13px;height:13px"><use href="#i-info"/></svg>字段由「视频」类型实时生成；新增字段后刷新即出现</p>
+      </div>
+      <button class="icon-btn" data-close aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal__body">
+      <div class="modal__hint"><svg class="ic" style="width:14px;height:14px"><use href="#i-check"/></svg>已自动带入 1 个默认值（地点：江滩）。空值允许保存。</div>
+      <div class="form-grid">
+        <div class="form-item">
+          <label>标题 <span class="req">*</span></label>
+          <input class="input" value="江滩的晚风" />
+        </div>
+        <div class="form-item">
+          <label>时长</label>
+          <div class="input with-suffix"><input value="48" /><span>秒</span></div>
+        </div>
+        <div class="form-item full">
+          <label>副标题</label>
+          <textarea class="textarea">总要来趟武汉吧，吹吹江滩的晚风。</textarea>
+        </div>
+        <div class="form-item">
+          <label>封面</label>
+          <div class="attach">
+            <div class="attach__thumb"></div>
+            <div>
+              <div class="attach__name">AkmuEFAF.webp</div>
+              <div class="attach__hint">点击更换 · 也支持外链</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-item">
+          <label>视频地址</label>
+          <div class="attach">
+            <div class="attach__icon"><svg class="ic"><use href="#i-play"/></svg></div>
+            <div>
+              <div class="attach__name">oIqGUbUy.mp4</div>
+              <div class="attach__hint">从附件库选择或粘贴 URL</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-item">
+          <label>地点</label>
+          <div class="selectish">江滩 <svg class="ic"><use href="#i-chevron"/></svg></div>
+        </div>
+        <div class="form-item">
+          <label>拍摄日期</label>
+          <div class="input" style="display:flex;align-items:center;color:#374151">2026-05-29</div>
+        </div>
+        <div class="form-item full">
+          <label>标签</label>
+          <div class="taginput">
+            <span class="tag">江滩<span class="x">×</span></span>
+            <span class="tag">日落<span class="x">×</span></span>
+            <span class="tag">武汉<span class="x">×</span></span>
+            <input placeholder="输入后回车添加，保存为 江滩|日落|武汉" />
+          </div>
+          <div class="form-hint"><svg class="ic" style="width:13px;height:13px"><use href="#i-info"/></svg>list 字段在接口中输出为数组；提交前自动拼接为字符串。</div>
+        </div>
+
+        <div class="form-divider">系统字段</div>
+        <div class="system-row">
+          <div class="system-row__left"><span class="muted">权重</span><span class="mono" style="font-weight:600;color:var(--ink)">100</span><span class="muted">数字小的在前</span></div>
+          <div class="switch-row">启用 <button class="switch on" data-toggle aria-label="启用"></button></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <span style="margin-right:auto;font-size:11.5px;color:var(--faint)">保存走 console 端点，会做 key / 类型 / 引用校验</span>
+      <button class="btn" data-close>取消</button>
+      <button class="btn primary"><svg class="ic"><use href="#i-check"/></svg>保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TESTER MODAL ================= -->
+<div class="backdrop" id="modal-test">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-label="试调接口">
+    <div class="modal__head">
+      <div>
+        <h3>试调 <span class="chip mint">showVideos</span><span class="chip">single</span></h3>
+        <p><svg class="ic" style="width:13px;height:13px"><use href="#i-info"/></svg>匿名访问，返回启用项；未知参数会被忽略</p>
+      </div>
+      <button class="icon-btn" data-close aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="tester-grid">
+      <div class="tester-left">
+        <div class="tester-label">请求</div>
+        <div class="req-line">
+          <span class="method">GET</span>
+          <code>/apis/api.show-data.halo.run/v1alpha1/showData/showVideos</code>
+          <button class="btn small"><svg class="ic"><use href="#i-send"/></svg>发送</button>
+        </div>
+
+        <div class="tester-label">参数</div>
+        <div class="param-table">
+          <div class="param-row"><div class="h">参数</div><div class="h">值</div><div class="h"></div></div>
+          <div class="param-row"><div class="c mono">limit</div><div class="c mono">20</div><div class="c" style="color:#c2c7d1">×</div></div>
+          <div class="param-row"><div class="c mono">offset</div><div class="c mono">0</div><div class="c" style="color:#c2c7d1">×</div></div>
+          <div class="param-row"><div class="c mono">sort</div><div class="c mono">weight.asc</div><div class="c" style="color:#c2c7d1">×</div></div>
+        </div>
+        <button class="btn small" style="margin-top:8px"><svg class="ic"><use href="#i-plus"/></svg>添加参数</button>
+
+        <div class="tester-label">说明</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7">
+          返回 <span class="mono">total</span> 与 <span class="mono">items[]</span>；每条含 <span class="mono">name</span> / <span class="mono">weight</span> / <span class="mono">fields</span>。
+          <span class="mono">list</span> 字段已切成数组，停用记录不会出现。
+        </div>
+      </div>
+
+      <div class="tester-right">
+        <div class="resp-head">
+          <span class="status-ok"><svg class="ic" style="width:13px;height:13px"><use href="#i-check"/></svg>200 OK</span>
+          <span class="metric"><b>18</b> ms</span>
+          <span class="metric"><b>1.2</b> KB</span>
+          <span class="metric">Cache-Control <b>max-age=0</b></span>
+        </div>
+        <pre class="json"><span class="p">{</span>
+  <span class="k">"path"</span><span class="p">:</span> <span class="s">"showVideos"</span><span class="p">,</span>
+  <span class="k">"mode"</span><span class="p">:</span> <span class="s">"single"</span><span class="p">,</span>
+  <span class="k">"type"</span><span class="p">:</span> <span class="s">"video"</span><span class="p">,</span>
+  <span class="k">"total"</span><span class="p">:</span> <span class="n">3</span><span class="p">,</span>
+  <span class="k">"items"</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span>
+      <span class="k">"name"</span><span class="p">:</span> <span class="s">"rec-a1b2c3d4"</span><span class="p">,</span>
+      <span class="k">"weight"</span><span class="p">:</span> <span class="n">10</span><span class="p">,</span>
+      <span class="k">"fields"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="k">"title"</span><span class="p">:</span> <span class="s">"杨泗港的橘色"</span><span class="p">,</span>
+        <span class="k">"subtitle"</span><span class="p">:</span> <span class="s">"总要来趟武汉吧，吹吹江滩的晚风…"</span><span class="p">,</span>
+        <span class="k">"cover"</span><span class="p">:</span> <span class="s">"/upload/AkmuEFAF.webp"</span><span class="p">,</span>
+        <span class="k">"mediaUrl"</span><span class="p">:</span> <span class="s">"/upload/oIqGUbUy.mp4"</span><span class="p">,</span>
+        <span class="k">"duration"</span><span class="p">:</span> <span class="s">"48"</span><span class="p">,</span>
+        <span class="k">"place"</span><span class="p">:</span> <span class="s">"江滩"</span><span class="p">,</span>
+        <span class="k">"occurredAt"</span><span class="p">:</span> <span class="s">"2026-05-29"</span><span class="p">,</span>
+        <span class="k">"tags"</span><span class="p">:</span> <span class="p">[</span><span class="s">"江滩"</span><span class="p">,</span> <span class="s">"日落"</span><span class="p">,</span> <span class="s">"武汉"</span><span class="p">]</span>
+      <span class="p">}</span>
+    <span class="p">}</span>
+  <span class="p">]</span>
+<span class="p">}</span></pre>
+        <div class="tester-foot">
+          <span class="curl">GET /showData/showVideos?limit=20&amp;offset=0&amp;sort=weight.asc</span>
+          <button class="btn small" data-copy='{"path":"showVideos","mode":"single","type":"video","total":3}'><svg class="ic"><use href="#i-copy"/></svg>复制响应</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <span style="margin-right:auto;font-size:11.5px;color:var(--faint)">试调直接打公开接口，不经过 Console</span>
+      <button class="btn" data-close>关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+(function(){
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const panels = Array.from(document.querySelectorAll('.panel'));
+
+  function showTab(name){
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+    panels.forEach(p => { p.hidden = p.dataset.panel !== name; });
+  }
+
+  tabs.forEach(t => t.addEventListener('click', function(){
+    showTab(t.dataset.tab);
+    try { history.replaceState(null, '', '?tab=' + t.dataset.tab); } catch(e) {}
+  }));
+
+  const params = new URLSearchParams(location.search);
+  const initialTab = params.get('tab') || 'types';
+  showTab(initialTab);
+
+  const toggles = Array.from(document.querySelectorAll('.switch[data-toggle]'));
+  toggles.forEach(sw => sw.addEventListener('click', function(){
+    sw.classList.toggle('on');
+    const cell = sw.closest('.status-cell');
+    if (cell) {
+      const on = sw.classList.contains('on');
+      cell.classList.toggle('off', !on);
+      cell.lastChild && (cell.lastChild.textContent = on ? '启用' : '停用');
+    }
+  }));
+
+  function openModal(id){
+    const el = document.getElementById('modal-' + id);
+    if (el) el.classList.add('show');
+  }
+  Array.from(document.querySelectorAll('[data-open]')).forEach(b => {
+    b.addEventListener('click', () => openModal(b.dataset.open));
+  });
+  Array.from(document.querySelectorAll('[data-close]')).forEach(b => {
+    b.addEventListener('click', () => b.closest('.backdrop').classList.remove('show'));
+  });
+  Array.from(document.querySelectorAll('.backdrop')).forEach(b => {
+    b.addEventListener('click', e => { if (e.target === b) b.classList.remove('show'); });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.backdrop.show').forEach(b => b.classList.remove('show'));
+  });
+
+  const modal = params.get('modal');
+  if (modal) openModal(modal);
+
+  let toastTimer = null;
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg || '已复制';
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+  }
+
+  Array.from(document.querySelectorAll('[data-copy]')).forEach(b => {
+    b.addEventListener('click', async function(){
+      const text = b.dataset.copy || '';
+      try {
+        if (navigator.clipboard && location.protocol !== 'file:') {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+        }
+        toast('已复制');
+      } catch (e) { toast('复制失败，请手动选择'); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
