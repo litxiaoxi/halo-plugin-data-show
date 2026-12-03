@@ -132,9 +132,9 @@ spec:
     name: Litx
     website: https://litx.cn
   logo: logo.svg
-  homepage: https://github.com/litxiaoxi/halo-plugin-show-data
-  repo: https://github.com/litxiaoxi/halo-plugin-show-data
-  issues: https://github.com/litxiaoxi/halo-plugin-show-data/issues
+  homepage: https://github.com/litxiaoxi/halo-plugin-data-show
+  repo: https://github.com/litxiaoxi/halo-plugin-data-show
+  issues: https://github.com/litxiaoxi/halo-plugin-data-show/issues
   displayName: 数据展示
   description: 用「数据描述数据结构」的方式维护站点展示内容：类型、字段、条目、公开接口都可后台配置，加字段不用改代码。
   license:

@@ -12,9 +12,9 @@ spec:
   author:
     name: Litx
     website: https://litx.cn
-  homepage: https://github.com/litxiaoxi/halo-plugin-show-data#readme
-  repo: https://github.com/litxiaoxi/halo-plugin-show-data
-  issues: https://github.com/litxiaoxi/halo-plugin-show-data/issues
+  homepage: https://github.com/litxiaoxi/halo-plugin-data-show#readme
+  repo: https://github.com/litxiaoxi/halo-plugin-data-show
+  issues: https://github.com/litxiaoxi/halo-plugin-data-show/issues
   displayName: "数据展示"
   logo: logo.svg
   description: "让AI生成的静态页面变得可维护：数据类型、字段、条目与公开接口都可在后台配置。增删改数据条目时仅需在控制台修改，无需改动HTML代码。"

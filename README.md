@@ -4,7 +4,7 @@ Halo 2.27 插件：**让 AI 生成的静态页面变得可维护**。数据类�
 
 - 站点：<https://litx.cn>
 - 作者：Litx
-- 仓库：<https://github.com/litxiaoxi/halo-plugin-show-data>
+- 仓库：<https://github.com/litxiaoxi/halo-plugin-data-show>
 - 本地开发端口：**8096**（固定）
 
 ## 业务背景

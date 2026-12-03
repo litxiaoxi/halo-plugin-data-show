@@ -6,7 +6,7 @@
 - 包名：`cn.litx.showdata`
 - 作者：Litx
 - 站点：<https://litx.cn>（Halo 2.27.3 / halo-pro / Java 21）
-- 仓库：<https://github.com/litxiaoxi/halo-plugin-show-data>
+- 仓库：<https://github.com/litxiaoxi/halo-plugin-data-show>
 - **本地开发端口：8096（固定，不要切换）**
 - 本地开发账号：`admin` / `admin123`
 - 本地 MySQL：root / 123456（本项目 Dev 环境使用独立 H2，不依赖 MySQL）
