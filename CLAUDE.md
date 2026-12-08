@@ -14,7 +14,7 @@
 ## 构建与运行
 
 ```bash
-./gradlew build          # Java + UI + 测试 + 产物 build/libs/show-data-1.0.0.jar
+./gradlew build          # Java + UI + 测试 + 产物 build/libs/show-data-1.0.2.jar
 cd ui && pnpm build      # 只构建前端
 bash scripts/dev.sh      # 启动本地 Halo（.tools/halo/halo.jar，H2，8096）
 ```
@@ -28,6 +28,10 @@ bash scripts/dev.sh      # 启动本地 Halo（.tools/halo/halo.jar，H2，8096�
 - 4 个固定 Extension：`ShowType` / `ShowGroup` / `ShowRecord` / `ShowEndpoint`，外加嵌套 `FieldDef` / `GroupDef`。
 - 索引 6 个：`ShowType.slug`（唯一）、`ShowGroup.displayName`（唯一）、`ShowRecord.typeSlug`、`ShowRecord.enabled`、`ShowRecord.weight`（null→100）、`ShowEndpoint.path`（唯一）。
 - 公开接口只有一条物理路由：`GET /showData/{path}`。
+- 首屏数据注入走 `TemplateHeadProcessor`（`theme/ShowDataHeadProcessor`），同时覆盖标准 SinglePage/文章和 AI 页面构建器的 ThemePage。AI 页面构建器的页面由 `PageRouter`/`PageRenderer` 渲染，不经过 `ReactiveSinglePageContentHandler`，不要用内容处理器做首屏注入。
+- 页面用 `<div data-show-data="{path}" hidden></div>` 声明首屏接口；插件复用 `EndpointService` + `ResponseAssembler` 组装，注入 `<script type="application/json" id="show-data-payload">`；停用/失败写入 `_errors`；页面 JS 优先读注入结果，缺失时匿名 fetch 回退。只注入声明过的接口，最多 20 个、最多 4 个并发组装；单接口 5 秒、整页 5 秒预算，超时写入 `_errors.timeout`，不整页丢弃。属性名与 path 去重大小写不敏感。
+- aggregate 接口的 marker `data-limit`/`data-offset` 映射到每个分组的 `groups.<key>.limit/offset`；`data-sort` 与公开接口一致受 `allowSort` 控制，分组可用 `groups.<key>.sort` 覆盖全局排序。
+- payload 超过 1MB 时按响应体从大到小丢弃并写入 `_errors.payload_too_large`，不能因单个接口过大清空整页首屏数据。
 - 公开输出只认当前 `ShowType.spec.fields` ∩ `data`；已删字段不输出；`list`/`list_image`/多选外键输出数组；列表元素按 `FieldDef.itemType` 输出（number→JSON 数字、boolean→布尔，其余字符串）；`extras` 仅白名单 `extras.<key>` 输出。
 - 类型写/删走 `console.api.show-data.halo.run/v1alpha1/types`；记录写/删走 `.../records`；接口写/删走 `.../endpoints`；分组写/删走 `.../groups`；editor 对 `showtypes` / `showgroups` / `showrecords` / `showendpoints` 只有 `get/list`。接口路径大小写不敏感唯一等规则因此不会被标准 API 绕过。
 - 类型字段 key 禁止保留字（`name/total/weight/fields/extras/groups/mode/path/type`），且类型内唯一；类型写入端点强制校验。
@@ -56,6 +60,7 @@ bash scripts/dev.sh      # 启动本地 Halo（.tools/halo/halo.jar，H2，8096�
 - `mcp/ShowDataMcpToolProvider.java` / `mcp/ShowDataMcpConfiguration.java`：可选 MCP 工具
 - `service/TypeWriteService.java` / `service/EndpointWriteService.java`：类型/接口写入校验（MCP 复用）
 - `service/GroupWriteService.java` / `endpoint/ShowDataGroupConsoleEndpoint.java`：分组写入、重命名同步类型、删除保护
+- `theme/ShowDataHeadProcessor.java` / `theme/ShowDataPayloadService.java` / `theme/PageContentResolver.java`：首屏数据注入（`TemplateHeadProcessor`，覆盖标准页与 AI 页面构建器页）
 - `ui/src/composables/useShowDataGroups.ts`：分组缓存、排序与跨面板比较
 - `ui/src/views/ShowDataView.vue` + `ui/src/components/*Panel.vue`
 - `ui/src/api/index.ts`：手写 typed axios 层（`generateApiClient` 已配置，后续可替换）

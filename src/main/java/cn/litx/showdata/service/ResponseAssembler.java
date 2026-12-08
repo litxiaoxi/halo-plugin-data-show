@@ -132,7 +132,14 @@ public class ResponseAssembler {
         var offset = Math.max(parseInt(params.getFirst("groups." + key + ".offset"), 0), 0);
         var defaultSort = group.getDefaultSort() != null
             ? group.getDefaultSort() : endpoint.getSpec().getDefaultSort();
-        var sort = Sorts.publicSort(true, null, defaultSort);
+        // Group-level sort wins, then the global sort (same contract as single endpoints),
+        // then the configured default. allowSort=false keeps callers on the default.
+        var requestedSort = params.getFirst("groups." + key + ".sort");
+        if (requestedSort == null || requestedSort.isBlank()) {
+            requestedSort = params.getFirst("sort");
+        }
+        var allowSort = !Boolean.FALSE.equals(endpoint.getSpec().getAllowSort());
+        var sort = Sorts.publicSort(allowSort, requestedSort, defaultSort);
 
         return typeService.find(typeSlug)
             .switchIfEmpty(Mono.error(ApiException.typeNotFound(typeSlug)))

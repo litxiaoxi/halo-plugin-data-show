@@ -52,6 +52,7 @@ Halo 站点里总有一批「简单、多变、只属于本站」的展示数据
   ```text
   GET /apis/api.show-data.halo.run/v1alpha1/showData/{path}
   ```
+- **首屏数据（一次请求）**：页面用 `<div data-show-data="showVideos" hidden></div>` 声明接口，插件把数据注入同一次页面响应的 `<head>`；页面脚本优先读注入结果，缺失时匿名 fetch 回退。标准独立页、文章和 AI 页面构建器页面都支持。
 - **数据质量**：空值合法、错值不合法；`number/date/select/boolean` 保留格式校验；引用完整性与删除保护。
 - **通用性**：4 个固定模型（ShowType / ShowGroup / ShowRecord / ShowEndpoint）支撑任意类型；字段增删只改数据。
 
@@ -71,14 +72,14 @@ Halo 站点里总有一批「简单、多变、只属于本站」的展示数据
 ./gradlew build
 ```
 
-产物在 `build/libs/show-data-1.0.0.jar`，在 Halo 控制台「插件 → 安装」上传并启用。
+产物在 `build/libs/show-data-1.0.2.jar`，在 Halo 控制台「插件 → 安装」上传并启用。
 
 ## 使用方法
 
 控制台左侧「数据展示」，页面分三个 Tab：**类型与字段**、**数据条目**、**接口**。完整链路是：
 
 ```text
-新建类型 → 配置字段 → 录入条目 → 创建公开接口 → 前台 fetch
+新建类型 → 配置字段 → 录入条目 → 创建公开接口 → 页面声明 marker + 读取首屏注入（缺失时 fetch 回退）
 ```
 
 ### 第一步：新建类型与字段
@@ -152,6 +153,51 @@ GET /apis/api.show-data.halo.run/v1alpha1/showData/{path}
 
 保存后接口详情会显示调用地址；内置「试调」以**匿名身份**请求，可看到真实状态码、`Cache-Control` 和响应内容，用来验证权限配置。
 
+### 首屏数据：把数据放进第一次页面响应
+
+页面里声明要用的接口（放在 HTML 任意位置，`hidden` 避免占位）：
+
+```html
+<div data-show-data="showVideos" data-limit="12" hidden></div>
+```
+
+- `data-show-data`：接口 `path`（属性名与 `path` 都大小写不敏感；同一接口只取第一次声明）
+- 可选 `data-limit` / `data-offset`：`single` 作用于整个列表，`aggregate` 作用于每个分组
+- 可选 `data-sort`：接口允许排序时生效，`aggregate` 同时作用于每个分组
+- 可选 `data-expand`：展开引用字段，参数与公开接口一致
+
+插件会在主题 `<head>` 注入：
+
+```html
+<script type="application/json" id="show-data-payload">
+{"showVideos":{...},"_errors":{...}}
+</script>
+```
+
+页面脚本优先读取它，缺失时再匿名 fetch。`showData()` 始终返回 Promise，注入结果和 fetch 结果用法一致：
+
+```js
+async function showData(path) {
+  const el = document.getElementById("show-data-payload");
+  if (el) {
+    const payload = JSON.parse(el.textContent);
+    if (payload[path]) return payload[path];
+    if (payload._errors?.[path]) throw new Error(payload._errors[path]);
+  }
+  const res = await fetch(`/apis/api.show-data.halo.run/v1alpha1/showData/${path}`,
+    { credentials: "omit" });
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+}
+
+// const data = await showData("showVideos");
+```
+
+- 插件未启用、旧快照或非 HTML 响应时自动回退到 fetch，页面不会白屏。
+- 只注入页面明确声明的接口，不会把全部数据塞进每个页面。单页最多 20 个接口，最多 4 个并发组装，单接口和整页均约 5 秒超时。
+- 单个接口失败或超时会写入 `_errors`（如 `endpoint_not_found` / `timeout` / `payload_too_large`），其它接口仍正常注入；总 payload 超过 1MB 时按响应体从大到小丢弃并写入 `_errors`，不会整页清空。
+- 分页、搜索、无限滚动等动态场景继续使用下面的公开接口 fetch。
+
 ### 第四步：前台取数
 
 single：
@@ -182,8 +228,8 @@ const { groups } = await res.json();
 | 参数 | 适用 | 说明 |
 | --- | --- | --- |
 | `limit` / `offset` | single | 条数与偏移，默认 `100` / `0`，受 `maxLimit` 限制 |
-| `sort` | single | `weight.asc`（默认）或 `weight.desc`；接口未允许排序时忽略 |
-| `groups.<key>.limit` / `.offset` | aggregate | 分组级条数与偏移 |
+| `sort` | 两者 | `weight.asc`（默认）或 `weight.desc`；aggregate 作用于所有分组，接口未允许排序时忽略 |
+| `groups.<key>.limit` / `.offset` / `.sort` | aggregate | 分组级条数、偏移与排序（优先于全局 `sort`） |
 | `expand` | 两者 | 展开引用字段，逗号分隔，最多 3 个字段，仅展开一层 |
 
 ```bash
@@ -305,7 +351,7 @@ pluginDependencies:
 
 ```text
 build.gradle                 Halo 插件 + UI 构建
-gradle.properties            插件版本号（version=1.0.0）
+gradle.properties            插件版本号（version=1.0.2）
 src/main/java/cn/litx/showdata/
   extension/                 ShowType / ShowGroup / ShowRecord / ShowEndpoint / FieldDef / GroupDef
   service/                   TypeService / GroupService / RecordService / EndpointService
@@ -314,6 +360,7 @@ src/main/java/cn/litx/showdata/
                              （console 与 MCP 共用的写入校验）
   endpoint/                  公开 /showData/{path} 与控制台写入端点
   mcp/                       可选 MCP Tool Provider（依赖 MCP Server API）
+  theme/                     首屏数据注入（TemplateHeadProcessor + payload 组装）
   util/                      FieldTypes / FieldValues / ListCodec / Sorts / Names
 src/main/resources/
   plugin.yaml
